@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: aic-market-api:latest
+    container_name: aic-market-api
+    ports:
+      - "3010:3010"
+    environment:
+      - NODE_ENV=production
+      - PORT=3010
+      - DATABASE_URL=postgresql://aic_user:aic_pass@db:5432/aic_market?schema=public
+      - JWT_SECRET=prod-secret-aic-market-2024
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - aic-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: aic-market-db
+    ports:
+      - "5442:5432"
+    environment:
+      - POSTGRES_DB=aic_market
+      - POSTGRES_USER=aic_user
+      - POSTGRES_PASSWORD=aic_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aic_user -d aic_market"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - aic-network
+
+volumes:
+  pgdata:
+
+networks:
+  aic-network:
+    driver: bridge
