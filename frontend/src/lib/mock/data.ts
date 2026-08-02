@@ -1,0 +1,350 @@
+import {
+  type Product,
+  type Farmer,
+  type Spotlight,
+  type SensoryProfile,
+  type MatchResult,
+  type ExportReadiness,
+  type Category,
+  type Transaction,
+  ProductStatus,
+  TransactionStatus,
+  Group,
+  TrustTier,
+  Role,
+} from '@/types';
+
+// ── Categories ────────────────────────────────────────────────
+export const mockCategories: Category[] = [
+  { id: 'cat-kakao', name: 'Biji Kakao', slug: 'biji-kakao', icon: '🍫', group: Group.DESSERT_PARTY },
+  { id: 'cat-vanilla', name: 'Vanilla', slug: 'vanilla', icon: '🌿', group: Group.DESSERT_PARTY },
+  { id: 'cat-kopi-arabika', name: 'Kopi Arabika', slug: 'kopi-arabika', icon: '☕', group: Group.DESSERT_PARTY },
+  { id: 'cat-kayu-manis', name: 'Kayu Manis', slug: 'kayu-manis', icon: '🪵', group: Group.SPICE_RUMBLING },
+  { id: 'cat-pala', name: 'Pala', slug: 'pala', icon: '🥜', group: Group.SPICE_RUMBLING },
+  { id: 'cat-cengkeh', name: 'Cengkeh', slug: 'cengkeh', icon: '🌸', group: Group.SPICE_RUMBLING },
+];
+
+// ── Farmers ───────────────────────────────────────────────────
+export const mockFarmers: Farmer[] = [
+  {
+    id: 'farmer-1',
+    userId: 'user-f1',
+    user: { id: 'user-f1', name: 'Bu Sari', avatar: '/images/farmers/farmer-1.jpg' },
+    farmName: 'Sari Bumi Lestari',
+    location: 'Sulawesi Selatan',
+    bio: 'Third-generation cacao cultivator from the highlands of South Sulawesi. Our family has perfected the art of full fermentation over 7 days, producing beans with distinctive citrus and fruity notes that have earned recognition from European chocolatiers.',
+    isVerified: true,
+    rating: 4.9,
+    licenseInfo: 'SIUP-2024-SLS-002',
+    _count: { products: 4 },
+    createdAt: '2024-01-15T00:00:00Z',
+    updatedAt: '2024-06-01T00:00:00Z',
+  },
+  {
+    id: 'farmer-2',
+    userId: 'user-f2',
+    user: { id: 'user-f2', name: 'Bu Juwita', avatar: '/images/farmers/farmer-2.jpg' },
+    farmName: 'Juwita Lestari',
+    location: 'Malang, Jawa Timur',
+    bio: 'Specializing in premium vanilla planifolia cultivation in the volcanic highlands of East Java. Our vanilla is hand-pollinated and naturally cured over 6 months, yielding extraordinary vanillin content prized by artisan pastry chefs worldwide.',
+    isVerified: true,
+    rating: 4.7,
+    licenseInfo: 'SIUP-2024-ML-010',
+    _count: { products: 3 },
+    createdAt: '2024-02-10T00:00:00Z',
+    updatedAt: '2024-05-20T00:00:00Z',
+  },
+  {
+    id: 'farmer-3',
+    userId: 'user-f3',
+    user: { id: 'user-f3', name: 'Pak Adi', avatar: '/images/farmers/farmer-3.jpg' },
+    farmName: 'Adi Tani Sejahtera',
+    location: 'Banjarmasin, Kalimantan Selatan',
+    bio: 'Heritage pepper and cinnamon grower from the ancient spice forests of Kalimantan. Our wild-harvested spices carry the unmistakable terroir of Borneo\'s volcanic soil.',
+    isVerified: true,
+    rating: 4.6,
+    licenseInfo: 'SIUP-2024-BJM-003',
+    _count: { products: 3 },
+    createdAt: '2024-03-05T00:00:00Z',
+    updatedAt: '2024-06-15T00:00:00Z',
+  },
+  {
+    id: 'farmer-4',
+    userId: 'user-f4',
+    user: { id: 'user-f4', name: 'Bu Fitri', avatar: '/images/farmers/farmer-4.jpg' },
+    farmName: 'Fitri Organik',
+    location: 'Yogyakarta',
+    bio: 'Young organic farmer pioneering sustainable arabica coffee cultivation in the terraced highlands near Yogyakarta. Certified organic with Fair Trade practices.',
+    isVerified: true,
+    rating: 4.9,
+    licenseInfo: 'SIUP-2024-JOG-006',
+    _count: { products: 2 },
+    createdAt: '2024-01-20T00:00:00Z',
+    updatedAt: '2024-07-01T00:00:00Z',
+  },
+];
+
+// ── Sensory Profiles ──────────────────────────────────────────
+export const sensoryProfiles: Record<string, SensoryProfile> = {
+  'sulawesi-cacao': { aroma: 85, sweetness: 60, acidity: 45, body: 90, roasted: 80, spice: 55, fruity: 40, floral: 30 },
+  'java-vanilla': { aroma: 95, sweetness: 90, acidity: 20, body: 70, roasted: 10, spice: 35, fruity: 45, floral: 75 },
+  'organik-cacao': { aroma: 80, sweetness: 55, acidity: 50, body: 85, roasted: 75, spice: 40, fruity: 55, floral: 35 },
+  'java-arabika': { aroma: 88, sweetness: 50, acidity: 72, body: 65, roasted: 70, spice: 30, fruity: 60, floral: 55 },
+};
+
+// ── Products ──────────────────────────────────────────────────
+export const mockProducts: Product[] = [
+  {
+    id: 'prod-1',
+    farmerId: 'farmer-1',
+    farmer: mockFarmers[0],
+    categoryId: 'cat-kakao',
+    category: mockCategories[0],
+    name: 'Sulawesi Single-Origin Cacao',
+    slug: 'sulawesi-single-origin-cacao',
+    description: 'Premium cacao beans from the volcanic highlands of South Sulawesi. Full 7-day fermentation yields deep cocoa, roasted, and caramel notes with a subtle spice finish. Export grade A, favored by artisan chocolatiers in Europe and Japan.',
+    price: 85000,
+    unit: 'kg',
+    stock: 200,
+    images: ['/images/products/cacao-1.jpg'],
+    status: ProductStatus.AVAILABLE,
+    harvestDate: '2024-08-15T00:00:00Z',
+    isTrending: true,
+    _count: { reviews: 12, views: 340 },
+    createdAt: '2024-03-01T00:00:00Z',
+    updatedAt: '2024-07-01T00:00:00Z',
+  },
+  {
+    id: 'prod-2',
+    farmerId: 'farmer-2',
+    farmer: mockFarmers[1],
+    categoryId: 'cat-vanilla',
+    category: mockCategories[1],
+    name: 'East Java Premium Vanilla',
+    slug: 'east-java-premium-vanilla',
+    description: 'Hand-pollinated vanilla planifolia, naturally cured for 6 months in the highland air of East Java. Exceptionally high vanillin content with warm floral and fruity undertones. Limited annual harvest.',
+    price: 350000,
+    unit: 'kg',
+    stock: 10,
+    images: ['/images/products/vanilla-1.jpg'],
+    status: ProductStatus.AVAILABLE,
+    isTrending: true,
+    _count: { reviews: 8, views: 280 },
+    createdAt: '2024-02-15T00:00:00Z',
+    updatedAt: '2024-06-20T00:00:00Z',
+  },
+  {
+    id: 'prod-3',
+    farmerId: 'farmer-1',
+    farmer: mockFarmers[0],
+    categoryId: 'cat-kakao',
+    category: mockCategories[0],
+    name: 'Organic Sulawesi Cacao',
+    slug: 'organic-sulawesi-cacao',
+    description: 'Certified organic cacao from community-managed agroforestry plots. Full-bodied with earthy depth and subtle tropical fruit notes.',
+    price: 78000,
+    unit: 'kg',
+    stock: 150,
+    images: ['/images/products/cacao-2.jpg'],
+    status: ProductStatus.AVAILABLE,
+    _count: { reviews: 6, views: 180 },
+    createdAt: '2024-04-10T00:00:00Z',
+    updatedAt: '2024-07-15T00:00:00Z',
+  },
+  {
+    id: 'prod-4',
+    farmerId: 'farmer-2',
+    farmer: mockFarmers[1],
+    categoryId: 'cat-vanilla',
+    category: mockCategories[1],
+    name: 'Fresh Java Vanilla Pods',
+    slug: 'fresh-java-vanilla-pods',
+    description: 'Fresh-harvested vanilla pods from the current season. Available only during harvest period. Ready for artisan curing or immediate extraction.',
+    price: 180000,
+    unit: 'kg',
+    stock: 15,
+    images: ['/images/products/vanilla-2.jpg'],
+    status: ProductStatus.PRE_ORDER,
+    harvestDate: '2024-09-15T00:00:00Z',
+    _count: { reviews: 3, views: 120 },
+    createdAt: '2024-05-01T00:00:00Z',
+    updatedAt: '2024-07-20T00:00:00Z',
+  },
+  {
+    id: 'prod-5',
+    farmerId: 'farmer-4',
+    farmer: mockFarmers[3],
+    categoryId: 'cat-kopi-arabika',
+    category: mockCategories[2],
+    name: 'Java Preanger Arabica',
+    slug: 'java-preanger-arabica',
+    description: 'Single-origin arabica from the Priangan highlands near Yogyakarta. Medium body with bright floral acidity, notes of jasmine and stone fruit. Limited micro-lot roasting.',
+    price: 120000,
+    unit: 'kg',
+    stock: 35,
+    images: ['/images/products/coffee-1.jpg'],
+    status: ProductStatus.AVAILABLE,
+    isTrending: true,
+    _count: { reviews: 15, views: 420 },
+    createdAt: '2024-01-20T00:00:00Z',
+    updatedAt: '2024-07-10T00:00:00Z',
+  },
+  {
+    id: 'prod-6',
+    farmerId: 'farmer-3',
+    farmer: mockFarmers[2],
+    categoryId: 'cat-kayu-manis',
+    category: mockCategories[3],
+    name: 'Kalimantan Wild Cinnamon',
+    slug: 'kalimantan-wild-cinnamon',
+    description: 'Wild-harvested cinnamon bark from ancient forests of Kalimantan. Sweet-spicy aroma with low coumarin content, suitable for premium bakeries and beverage applications.',
+    price: 45000,
+    unit: 'kg',
+    stock: 30,
+    images: ['/images/products/cinnamon-1.jpg'],
+    status: ProductStatus.AVAILABLE,
+    _count: { reviews: 4, views: 95 },
+    createdAt: '2024-03-15T00:00:00Z',
+    updatedAt: '2024-06-30T00:00:00Z',
+  },
+];
+
+// ── Spotlights ────────────────────────────────────────────────
+export const mockSpotlights: Spotlight[] = [
+  {
+    id: 'spot-1',
+    slug: 'cacao-from-sulawesi',
+    title: 'Cacao from Sulawesi',
+    description: 'Discover the deep, complex flavors of Sulawesi\'s volcanic cacao — prized by chocolatiers for its bold cocoa and subtle spice notes.',
+    origin: 'Sulawesi Selatan',
+    heroImage: '/images/spotlights/sulawesi-cacao.jpg',
+    farmerCount: 8,
+    productCount: 12,
+    category: 'Cacao',
+  },
+  {
+    id: 'spot-2',
+    slug: 'vanilla-from-east-java',
+    title: 'Vanilla from East Java',
+    description: 'Hand-pollinated and sun-cured in the misty highlands — East Java vanilla carries an unmatched depth of aroma and warmth.',
+    origin: 'Jawa Timur',
+    heroImage: '/images/spotlights/java-vanilla.jpg',
+    farmerCount: 5,
+    productCount: 6,
+    category: 'Vanilla',
+  },
+  {
+    id: 'spot-3',
+    slug: 'limited-harvest',
+    title: 'Limited Harvest',
+    description: 'Seasonal micro-lots available for pre-order. Once they\'re gone, you\'ll have to wait for the next harvest cycle.',
+    origin: 'Various Regions',
+    heroImage: '/images/spotlights/limited-harvest.jpg',
+    farmerCount: 12,
+    productCount: 8,
+    category: 'Seasonal',
+  },
+  {
+    id: 'spot-4',
+    slug: 'heritage-spices',
+    title: 'Heritage Spices',
+    description: 'Ancient spice varieties cultivated using traditional methods passed down through generations of Indonesian farming families.',
+    origin: 'Nusantara',
+    heroImage: '/images/spotlights/heritage-spices.jpg',
+    farmerCount: 15,
+    productCount: 20,
+    category: 'Spices',
+  },
+];
+
+// ── Match Results ─────────────────────────────────────────────
+export const mockMatchResults: MatchResult[] = [
+  {
+    score: 94,
+    product: mockProducts[0],
+    matchedNotes: ['Deep Cocoa', 'Roasted', 'Caramel', 'Subtle Spice'],
+    sensoryProfile: sensoryProfiles['sulawesi-cacao'],
+  },
+  {
+    score: 87,
+    product: mockProducts[2],
+    matchedNotes: ['Full Body', 'Earthy', 'Tropical Fruit'],
+    sensoryProfile: sensoryProfiles['organik-cacao'],
+  },
+  {
+    score: 72,
+    product: mockProducts[1],
+    matchedNotes: ['Warm Floral', 'Sweet', 'Fruity'],
+    sensoryProfile: sensoryProfiles['java-vanilla'],
+  },
+];
+
+// ── Export Readiness ──────────────────────────────────────────
+export const mockExportReadiness: ExportReadiness = {
+  farmerId: 'farmer-1',
+  destinationCountry: 'Singapore',
+  percentage: 78,
+  completedCount: 6,
+  totalCount: 8,
+  requirements: [
+    { id: 'req-1', label: 'Identity verification', description: 'KTP and business registration verified', completed: true },
+    { id: 'req-2', label: 'Product information', description: 'Complete product specifications and descriptions', completed: true },
+    { id: 'req-3', label: 'Farm documentation', description: 'Farm location, size, and cultivation methods documented', completed: true },
+    { id: 'req-4', label: 'Packaging details', description: 'Export-grade packaging specifications confirmed', completed: true },
+    { id: 'req-5', label: 'Product origin', description: 'Geographical origin and provenance data verified', completed: true },
+    { id: 'req-6', label: 'Quality testing', description: 'Third-party quality lab results', completed: true },
+    { id: 'req-7', label: 'Export registration', description: 'Registration with Indonesian export authority', completed: false, action: 'Start registration' },
+    { id: 'req-8', label: 'Destination certification', description: 'Import certification for Singapore market', completed: false, action: 'Apply for certification' },
+  ],
+};
+
+// ── Transactions ──────────────────────────────────────────────
+export const mockTransactions: Transaction[] = [
+  {
+    id: 'tx-1',
+    buyerId: 'buyer-1',
+    productId: 'prod-1',
+    product: mockProducts[0],
+    quantity: 5,
+    totalPrice: 425000,
+    status: TransactionStatus.COMPLETED,
+    createdAt: '2024-06-15T00:00:00Z',
+    updatedAt: '2024-06-20T00:00:00Z',
+  },
+  {
+    id: 'tx-2',
+    buyerId: 'buyer-1',
+    productId: 'prod-2',
+    product: mockProducts[1],
+    quantity: 2,
+    totalPrice: 700000,
+    status: TransactionStatus.CONFIRMED,
+    createdAt: '2024-07-01T00:00:00Z',
+    updatedAt: '2024-07-03T00:00:00Z',
+  },
+];
+
+// ── Helper: Trust Tier from Farmer data ───────────────────────
+export function getFarmerTrustTier(farmer: Farmer): TrustTier {
+  if (farmer.licenseInfo && farmer.isVerified) return TrustTier.CERTIFIED;
+  if (farmer.isVerified) return TrustTier.VERIFIED;
+  return TrustTier.IN_PROGRESS;
+}
+
+// ── Helper: Flavor notes for products ─────────────────────────
+export const productFlavorNotes: Record<string, string[]> = {
+  'prod-1': ['Deep Cocoa', 'Roasted', 'Caramel', 'Subtle Spice'],
+  'prod-2': ['Warm Vanilla', 'Floral', 'Fruity', 'Creamy'],
+  'prod-3': ['Earthy', 'Full Body', 'Tropical Fruit', 'Cocoa'],
+  'prod-4': ['Fresh Vanilla', 'Floral', 'Sweet', 'Green'],
+  'prod-5': ['Jasmine', 'Stone Fruit', 'Bright Acidity', 'Floral'],
+  'prod-6': ['Sweet Spice', 'Warm', 'Woody', 'Aromatic'],
+};
+
+// ── Search Suggestions ────────────────────────────────────────
+export const searchSuggestions = [
+  { type: 'flavor' as const, label: 'Find ingredients by flavor', query: 'flavor' },
+  { type: 'origin' as const, label: 'Find by origin', query: 'origin' },
+  { type: 'recipe' as const, label: 'Find by recipe', query: 'recipe' },
+  { type: 'sensory' as const, label: 'Find by sensory notes', query: 'sensory' },
+];

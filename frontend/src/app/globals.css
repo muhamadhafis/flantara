@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ── Flantara Design Tokens ──────────────────────────────────── */
+:root {
+  --cream-base: #FFFFFF;
+  --cream-surface: #FAFAFA;
+  --coffee-dark: #3E2415;
+  --coffee-text: #3A2A1D;
+  --terracotta: #A85C32;
+  --gold: #B08D57;
+  --cta-primary: #6B4226;
+  --cta-primary-hover: #5A3720;
+  --border-subtle: rgba(62, 36, 21, 0.08);
+  --border-medium: rgba(62, 36, 21, 0.15);
+  --shadow-subtle: 0 1px 3px rgba(62, 36, 21, 0.04);
+  --shadow-card: 0 2px 8px rgba(62, 36, 21, 0.06);
+  --shadow-elevated: 0 8px 24px rgba(62, 36, 21, 0.1);
+}
+
+@theme inline {
+  --color-cream-base: var(--cream-base);
+  --color-cream-surface: var(--cream-surface);
+  --color-coffee-dark: var(--coffee-dark);
+  --color-coffee-text: var(--coffee-text);
+  --color-terracotta: var(--terracotta);
+  --color-gold: var(--gold);
+  --color-cta-primary: var(--cta-primary);
+  --color-cta-primary-hover: var(--cta-primary-hover);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-medium: var(--border-medium);
+
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+
+  --shadow-subtle: var(--shadow-subtle);
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
+}
+
+/* ── Base Styles ─────────────────────────────────────────────── */
+body {
+  background-color: var(--cream-base);
+  color: var(--coffee-text);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Typography (Layer Base so utilities can override) ────────── */
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--coffee-dark);
+    font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
+  }
+}
+
+/* ── Focus States ────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+/* ── Selection ───────────────────────────────────────────────── */
+::selection {
+  background-color: var(--gold);
+  color: var(--coffee-dark);
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terracotta);
+}
+
+/* ── Safe Area ───────────────────────────────────────────────── */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ── Utility Classes ─────────────────────────────────────────── */
+.editorial-container {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .editorial-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .editorial-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ── Scrollbar None ──────────────────────────────────────────── */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
