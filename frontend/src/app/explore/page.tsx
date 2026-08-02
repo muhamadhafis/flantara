@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, type ReactNode } from 'react';
 import { Search, SlidersHorizontal, X, ChevronDown, Check, ArrowUpDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -34,6 +34,7 @@ const sortOptions = [
 interface DropdownOption {
   value: string;
   label: string;
+  icon?: ReactNode;
 }
 
 interface CustomDropdownProps {
@@ -370,7 +371,6 @@ export default function ExplorePage() {
                           : 'border-border-subtle bg-white text-coffee-text hover:border-terracotta/50'
                       )}
                     >
-                      <span>{g.icon}</span>
                       {g.label}
                     </button>
                   ))}
@@ -393,7 +393,6 @@ export default function ExplorePage() {
                           : 'border-border-subtle bg-white text-coffee-text hover:border-terracotta/50'
                       )}
                     >
-                      <span>{s.icon}</span>
                       {s.label}
                     </button>
                   ))}
@@ -419,7 +418,6 @@ export default function ExplorePage() {
           <span className="text-xs text-coffee-text/40 font-medium">Active:</span>
           {selectedGroup && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-semibold border border-terracotta/20">
-              {groups.find((g) => g.value === selectedGroup)?.icon}{' '}
               {groups.find((g) => g.value === selectedGroup)?.label}
               <button onClick={() => setSelectedGroup('')} className="hover:opacity-70 ml-0.5">
                 <X size={11} />
@@ -428,7 +426,6 @@ export default function ExplorePage() {
           )}
           {selectedStatus && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-semibold border border-terracotta/20">
-              {statusFilters.find((s) => s.value === selectedStatus)?.icon}{' '}
               {statusFilters.find((s) => s.value === selectedStatus)?.label}
               <button onClick={() => setSelectedStatus('')} className="hover:opacity-70 ml-0.5">
                 <X size={11} />
