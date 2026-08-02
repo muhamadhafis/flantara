@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Flantara</title>
+  <rect width="64" height="64" rx="16" fill="#6B4226" />
+  <path d="M20 24c2-5 7-8 13-8s13 3 15 8c0 0-5 0-8 3-3 3-3 8-3 12 0 0-6 0-8-4-2-4-1-9 0-12 2-3 6-4 8-4s4 1 4 1c-1-2-4-4-8-4s-8 2-10 5c-2 3-3 7-2 11 1 4 4 7 8 8 4 1 10 0 14-3 0 0 2 0 2 0s-5 4-13 4c-8 0-13-5-15-12-2-7 0-14 0-14Z" fill="#F7EFE5" opacity="0.95"/>
+  <path d="M27 41h10v4H27z" fill="#F7EFE5"/>
+</svg>

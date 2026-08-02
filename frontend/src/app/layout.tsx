@@ -5,6 +5,7 @@ import { MobileHeader } from '@/components/layout/MobileHeader';
 import { BottomTabBar } from '@/components/layout/BottomTabBar';
 import { Footer } from '@/components/layout/Footer';
 import { ChatbotPopup } from '@/components/ai/ChatbotPopup';
+import { LocaleProvider } from '@/components/LocaleProvider';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -23,11 +24,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Flantara — AI Export Copilot for Indonesia\'s Spice Economy',
+    default: 'Flantara',
     template: '%s | Flantara',
   },
   description:
-    'Premium single-origin Indonesian ingredients sourced directly from verified farmers. AI-powered menu-to-ingredient matching for global culinary professionals.',
+    'Premium single-origin Indonesian ingredients sourced directly from verified farmers.',
   keywords: [
     'Indonesian spices',
     'cacao',
@@ -35,12 +36,15 @@ export const metadata: Metadata = {
     'single-origin',
     'premium ingredients',
     'farm-to-table',
-    'AI matching',
     'export',
     'B2B sourcing',
   ],
+  icons: {
+    icon: '/flantara-favicon.svg',
+    shortcut: '/flantara-favicon.svg',
+  },
   openGraph: {
-    title: 'Flantara — Bring the Soul of Nusantara to Your Table',
+    title: 'Flantara | Premium Indonesian Ingredients',
     description:
       'Connect with premium single-origin Indonesian ingredients and the farmers who grow them.',
     type: 'website',
@@ -49,9 +53,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Flantara — AI Export Copilot',
+    title: 'Flantara | Premium Indonesian Ingredients',
     description:
-      'Premium Indonesian ingredients, AI-matched to your recipe.',
+      'Premium Indonesian ingredients, matched to your recipe.',
   },
 };
 
@@ -70,26 +74,28 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col" suppressHydrationWarning>
-        {/* Desktop Navigation */}
-        <TopNavbar />
-        {/* Mobile Header */}
-        <MobileHeader />
+        <LocaleProvider>
+          {/* Desktop Navigation */}
+          <TopNavbar />
+          {/* Mobile Header */}
+          <MobileHeader />
 
-        {/* Main Content */}
-        <main className="flex-1 pb-20 md:pb-0">
-          {children}
-        </main>
+          {/* Main Content */}
+          <main className="flex-1 pb-20 md:pb-0">
+            {children}
+          </main>
 
-        {/* Footer (hidden on mobile to avoid bottom tab overlap) */}
-        <div className="hidden md:block">
-          <Footer />
-        </div>
+          {/* Footer (hidden on mobile to avoid bottom tab overlap) */}
+          <div className="hidden md:block">
+            <Footer />
+          </div>
 
-        {/* Mobile Bottom Tab Bar */}
-        <BottomTabBar />
+          {/* Mobile Bottom Tab Bar */}
+          <BottomTabBar />
 
-        {/* AI Chatbot Popup — visible on all pages */}
-        <ChatbotPopup />
+          {/* AI Chatbot Popup — visible on all pages */}
+          <ChatbotPopup />
+        </LocaleProvider>
       </body>
     </html>
   );

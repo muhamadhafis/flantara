@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/components/LocaleProvider';
 
 interface Message {
   id: string;
@@ -24,71 +25,46 @@ interface Message {
 }
 
 // No Date() at module level — avoids SSR/client hydration mismatch
-const INITIAL_MESSAGE: Message = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    'Halo! Saya Flantara AI Assistant 🌿\n\nSaya bisa membantu kamu:\n• Menemukan bahan-bahan premium dari Indonesia\n• Mencocokkan profil rasa dengan resepmu\n• Info tentang petani & produk kami\n\nCoba tanyakan sesuatu!',
-  suggestions: [
-    'Cari bahan untuk dark chocolate mousse',
-    'Rekomendasikan vanilla terbaik',
-    'Petani kopi dari Jawa?',
-    'Cara kerja AI Matcher?',
-  ],
-};
-
-const MOCK_RESPONSES: Record<string, { content: string; suggestions?: string[]; matchLink?: string }> = {
-  default: {
-    content:
-      'Saya mengerti! Izinkan saya bantu kamu menemukan bahan premium dari Indonesia. Bisa ceritakan lebih detail tentang kebutuhan rasa atau resepmu?',
-    suggestions: ['Coba AI Matcher', 'Lihat katalog produk', 'Hubungi petani langsung'],
-  },
-  chocolate: {
-    content:
-      '🍫 Untuk profil dark chocolate, saya merekomendasikan:\n\n**Sulawesi Single-Origin Cacao (94% Match)**\n📍 Sulawesi Selatan — Bu Sari (Sari Bumi Lestari)\nNotes: Deep Cocoa, Roasted, Caramel, Subtle Spice\n\nFermentasi 7 hari menghasilkan profil yang sempurna untuk mousse coklat gelapmu!',
-    matchLink: '/matcher',
-    suggestions: ['Lihat detail produk', 'Coba AI Matcher', 'Hubungi Bu Sari'],
-  },
-  vanilla: {
-    content:
-      '🌿 Vanilla premium kami:\n\n**East Java Premium Vanilla (95% Match)**\n📍 Malang, Jawa Timur — Bu Juwita\nNotes: Warm Vanilla, Floral, Fruity, Creamy\n\nHand-pollinated dan dikeringkan secara alami selama 6 bulan. Kandungan vanillin tertinggi di Indonesia!',
-    matchLink: '/products/east-java-premium-vanilla',
-    suggestions: ['Pre-order sekarang', 'Lihat petaninya', 'Cari vanilla lain'],
-  },
-  coffee: {
-    content:
-      '☕ Kopi Arabika dari Jawa:\n\n**Java Preanger Arabica (92% Match)**\n📍 Yogyakarta — Bu Fitri (Fitri Organik)\nNotes: Jasmine, Stone Fruit, Bright Acidity\n\nMicro-lot organik dari dataran tinggi Priangan. Tersertifikasi EU Organic!',
-    matchLink: '/products/java-preanger-arabica',
-    suggestions: ['Lihat detail', 'Temukan kopi lain', 'Coba AI Matcher'],
-  },
-  matcher: {
-    content:
-      '✨ **Cara kerja AI Matcher:**\n\n1. Deskripsikan hidangan atau profil rasa yang kamu inginkan\n2. AI kami menganalisis 8 dimensi sensorik (aroma, sweetness, acidity, dll)\n3. Kami mencocokkan dengan database bahan-bahan dari petani terverifikasi\n4. Dapatkan skor kompatibilitas & rekomendasikan langsung dari sumbernya!\n\nIngin mencoba sekarang?',
-    matchLink: '/matcher',
-    suggestions: ['Coba AI Matcher sekarang', 'Lihat contoh hasil', 'Kembali ke beranda'],
-  },
-};
-
-function getResponse(input: string): { content: string; suggestions?: string[]; matchLink?: string } {
+function getResponse(input: string, strings: any): { content: string; suggestions?: string[]; matchLink?: string } {
   const lower = input.toLowerCase();
   if (lower.includes('coklat') || lower.includes('chocolate') || lower.includes('cacao') || lower.includes('kakao')) {
-    return MOCK_RESPONSES.chocolate;
+    return {
+      content: strings.chatbot.chocolateMessage,
+      matchLink: '/matcher',
+      suggestions: strings.chatbot.chocolateSuggestions,
+    };
   }
   if (lower.includes('vanilla') || lower.includes('vanila')) {
-    return MOCK_RESPONSES.vanilla;
+    return {
+      content: strings.chatbot.vanillaMessage,
+      matchLink: '/products/east-java-premium-vanilla',
+      suggestions: strings.chatbot.vanillaSuggestions,
+    };
   }
   if (lower.includes('kopi') || lower.includes('coffee') || lower.includes('arabika')) {
-    return MOCK_RESPONSES.coffee;
+    return {
+      content: strings.chatbot.coffeeMessage,
+      matchLink: '/products/java-preanger-arabica',
+      suggestions: strings.chatbot.coffeeSuggestions,
+    };
   }
   if (lower.includes('matcher') || lower.includes('ai') || lower.includes('cara kerja')) {
-    return MOCK_RESPONSES.matcher;
+    return {
+      content: strings.chatbot.matcherMessage,
+      matchLink: '/matcher',
+      suggestions: strings.chatbot.matcherSuggestions,
+    };
   }
-  return MOCK_RESPONSES.default;
+  return {
+    content: strings.chatbot.defaultMessage,
+    suggestions: strings.chatbot.defaultSuggestions,
+  };
 }
 
 export function ChatbotPopup() {
+  const { strings } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
@@ -114,6 +90,23 @@ export function ChatbotPopup() {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen, messages]);
+
+  const createWelcomeMessage = (): Message => ({
+    id: 'welcome',
+    role: 'assistant',
+    content: strings.chatbot.initialMessage,
+    suggestions: strings.chatbot.initialSuggestions,
+  });
+
+  useEffect(() => {
+    if (!mounted) return;
+    setMessages((current) => {
+      if (current.length === 0 || (current.length === 1 && current[0].id === 'welcome')) {
+        return [createWelcomeMessage()];
+      }
+      return current;
+    });
+  }, [strings, mounted]);
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -141,7 +134,7 @@ export function ChatbotPopup() {
 
     setTimeout(
       () => {
-        const response = getResponse(text);
+        const response = getResponse(text, strings);
         const aiMsg: Message = {
           id: `ai-${Date.now()}`,
           role: 'assistant',
@@ -162,7 +155,7 @@ export function ChatbotPopup() {
   };
 
   const resetChat = () => {
-    setMessages([INITIAL_MESSAGE]);
+    setMessages([createWelcomeMessage()]);
     setInput('');
   };
 
@@ -208,7 +201,7 @@ export function ChatbotPopup() {
                     <p className="text-xs font-bold text-white">Flantara AI</p>
                     <div className="flex items-center gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                      <p className="text-[10px] text-cream-base/60">Online — AI-Powered</p>
+                      <p className="text-[10px] text-cream-base/60">{strings.chatbot.onlineStatus}</p>
                     </div>
                   </div>
                 </div>
@@ -325,7 +318,7 @@ export function ChatbotPopup() {
                     onChange={(e) => setInput(e.target.value)}
                     onFocus={() => setInputFocused(true)}
                     onBlur={() => setInputFocused(false)}
-                    placeholder="Tanya tentang rasa atau bahan..."
+                    placeholder={strings.chatbot.sendPlaceholder}
                     className="flex-1 bg-transparent text-sm text-coffee-text placeholder:text-coffee-text/35 outline-none [&:focus-visible]:outline-none [&:focus-visible]:ring-0"
                     disabled={isTyping}
                   />

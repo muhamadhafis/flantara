@@ -6,32 +6,32 @@ import { usePathname } from 'next/navigation';
 import { Search, Globe, User, Plus, Sparkles, ShieldCheck, ArrowRight, LogOut, Package, ShoppingBag } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/utils';
-
-// Nav links definitions
-const publicNavLinks = [
-  { href: '/', label: 'Beranda' },
-  { href: '/explore', label: 'Jelajah' },
-  { href: '/farmers', label: 'Petani' },
-  { href: '/spotlights', label: 'Spotlights' },
-  { href: '/about', label: 'Tentang' },
-];
-
-const farmerNavLinks = [
-  { href: '/farmer/dashboard', label: 'Ringkasan Portal' },
-  { href: '/farmer/story', label: 'AI Story Generator' },
-  { href: '/farmer/export-readiness', label: 'Kesiapan Ekspor' },
-];
-
-const buyerNavLinks = [
-  { href: '/buyer/dashboard', label: 'Culinary Dashboard' },
-  { href: '/explore', label: 'Katalog Sourcing' },
-  { href: '/matcher', label: 'AI Matcher' },
-];
+import { useLocale } from '@/components/LocaleProvider';
 
 export function TopNavbar() {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [locale, setLocale] = useState<'id' | 'en'>('en');
+  const { locale, toggleLocale, strings } = useLocale();
+
+  const publicNavLinks = [
+    { href: '/', label: strings.nav.home },
+    { href: '/explore', label: strings.nav.explore },
+    { href: '/farmers', label: strings.nav.farmers },
+    { href: '/spotlights', label: strings.nav.spotlights },
+    { href: '/about', label: strings.nav.about },
+  ];
+
+  const farmerNavLinks = [
+    { href: '/farmer/dashboard', label: strings.nav.farmerDashboard },
+    { href: '/farmer/story', label: strings.nav.farmerStory },
+    { href: '/farmer/export-readiness', label: strings.nav.farmerExportReadiness },
+  ];
+
+  const buyerNavLinks = [
+    { href: '/buyer/dashboard', label: strings.nav.buyerDashboard },
+    { href: '/explore', label: strings.nav.buyerExplore },
+    { href: '/matcher', label: strings.nav.buyerMatcher },
+  ];
 
   const isFarmer = pathname.startsWith('/farmer/') || pathname === '/farmer';
   const isBuyer = pathname.startsWith('/buyer');
@@ -165,25 +165,25 @@ export function TopNavbar() {
             <>
               {/* Language Switcher */}
               <button
-                onClick={() => setLocale(locale === 'en' ? 'id' : 'en')}
+                onClick={toggleLocale}
                 className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-border-subtle text-coffee-dark hover:border-terracotta hover:text-terracotta transition-colors"
-                aria-label={`Switch language to ${locale === 'en' ? 'Indonesian' : 'English'}`}
+                aria-label={strings.nav.languageSwitchAria}
               >
                 <Globe size={14} />
-                <span>{locale.toUpperCase()}</span>
+                <span>{strings.nav.languageButton}</span>
               </button>
 
               <Link
                 href="/auth/login"
                 className="text-sm font-semibold text-coffee-dark hover:text-terracotta transition-colors px-2"
               >
-                Masuk
+                {strings.nav.login}
               </Link>
               <Link
                 href="/auth/register"
                 className="text-sm font-semibold px-4 py-2 rounded-xl bg-cta-primary text-cream-base hover:bg-cta-primary-hover transition-colors shadow-sm"
               >
-                Daftar
+                {strings.nav.register}
               </Link>
             </>
           )}
@@ -203,8 +203,8 @@ export function TopNavbar() {
                 type="text"
                 placeholder={
                   isFarmer
-                    ? "Cari komoditas atau dokumen ekspor..."
-                    : "Describe the flavor you're looking for..."
+                    ? strings.nav.searchPlaceholderFarmer
+                    : strings.nav.searchPlaceholder
                 }
                 className="w-full pl-12 pr-4 py-2.5 rounded-xl border border-border-medium bg-cream-surface text-coffee-dark placeholder:text-coffee-text/40 focus:outline-none focus:border-terracotta text-sm font-medium"
                 autoFocus

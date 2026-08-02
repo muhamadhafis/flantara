@@ -1,47 +1,90 @@
-# AIC Market
+# Flantara
 
-E-commerce komoditas petani Indonesia. Platform jual-beli bahan komoditas langsung dari petani.
+Flantara adalah platform B2B sourcing bahan premium Indonesia. Kami menghubungkan petani lokal dengan pembeli internasional seperti chef, hotel butik, dan bisnis kuliner, dengan dukungan AI untuk pencocokan rasa, verifikasi sumber, dan transparansi rantai pasokan.
+
+## Ringkasan Proyek
+
+Repositori ini berisi dua bagian utama:
+
+- **Backend**: API server Node.js + Express + TypeScript dengan PostgreSQL dan Prisma.
+- **Frontend**: Aplikasi Next.js yang menampilkan katalog produk, fitur pencarian, AI matcher, dan halaman profil.
+
+## Struktur Proyek
+
+```
+flantara/
+├── backend/        # API server, database, auth, transaksi, dan layanan bisnis
+├── frontend/       # Next.js app, UI, komponen, dan pengalaman pengguna multi-bahasa
+├── docker-compose.yml
+└── README.md       # Dokumentasi tunggal untuk seluruh proyek
+```
 
 ## Tech Stack
 
-| Layer | Teknologi |
-|-------|-----------|
-| Backend | Node.js + Express + TypeScript |
-| Database | PostgreSQL 16 |
-| ORM | Prisma |
-| Auth | JWT (bcrypt + jsonwebtoken) |
-| Validation | Zod |
-| Container | Docker / Podman + Docker Compose |
+| Layer      | Teknologi                            |
+| ---------- | ------------------------------------ |
+| Frontend   | Next.js 16, TypeScript, Tailwind CSS |
+| Backend    | Node.js, Express, TypeScript         |
+| Database   | PostgreSQL 16                        |
+| ORM        | Prisma                               |
+| Auth       | JWT + bcrypt                         |
+| Validation | Zod                                  |
+| Container  | Docker / Podman + Docker Compose     |
 
-## Arsitektur
+## Frontend
 
-```
-aic-project/
-├── backend/
-│   ├── prisma/           # Schema & migrations
-│   ├── src/
-│   │   ├── config/       # DB, env, logger
-│   │   ├── controllers/  # Request handlers
-│   │   ├── middleware/    # Auth, role, error, validation
-│   │   ├── routes/       # Route definitions
-│   │   ├── services/     # Business logic
-│   │   ├── types/        # Shared types
-│   │   ├── utils/        # Helpers
-│   │   └── validators/   # Zod schemas
-│   ├── tests/            # Integration tests
-│   ├── Dockerfile
-│   └── package.json
-├── docker-compose.yml
-└── README.md
+Aplikasi frontend berada di `frontend/` dan menyediakan:
+
+- Halaman publik: Beranda, Jelajah, Petani, Spotlights, Tentang
+- Autentikasi pengguna: login dan daftar
+- Pencarian bahan dan AI matcher
+- Komponen chatbot AI
+- Dukungan bahasa Inggris dan Indonesia
+- UI responsif untuk desktop dan mobile
+
+### Menjalankan Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Quick Start
+Buka aplikasi di `http://localhost:3000`.
 
-### Prerequisites
+## Backend
 
-- [Docker](https://docker.com) atau [Podman](https://podman.io) + [podman-compose](https://github.com/containers/podman-compose)
+Backend berada di `backend/` dan menyediakan endpoint untuk autentikasi, produk, kategori, transaksi, dan data petani.
 
-### 1. Build & Run
+### Menjalankan Backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Secara default API akan tersedia di `http://localhost:3010`.
+
+### Konfigurasi Database
+
+Pastikan PostgreSQL tersedia dan konfigurasi environment pada backend sesuai dengan `backend/.env`.
+
+### Migrasi dan Seed
+
+```bash
+docker exec aic-market-api npx prisma db push
+docker exec aic-market-api npx prisma db seed
+```
+
+Atau jika menggunakan Podman:
+
+```bash
+podman exec aic-market-api npx prisma db push
+podman exec aic-market-api npx prisma db seed
+```
+
+## Menjalankan dengan Docker / Podman
 
 ```bash
 # Docker
@@ -51,20 +94,7 @@ docker compose up -d
 podman-compose up -d
 ```
 
-### 2. Migrate Database & Seed
-
-```bash
-docker exec aic-market-api npx prisma db push
-docker exec aic-market-api npx prisma db seed
-```
-
-Atau via Podman:
-```bash
-podman exec aic-market-api npx prisma db push
-podman exec aic-market-api npx prisma db seed
-```
-
-### 3. Akses API
+## Akses API
 
 ```
 Base URL:  http://localhost:3010/api
@@ -72,72 +102,58 @@ Swagger:   http://localhost:3010/api-docs
 Health:    http://localhost:3010/api/health
 ```
 
-## API Documentation
+## Endpoint Utama
 
-Akses Swagger UI interaktif di `http://localhost:3010/api-docs` untuk explore dan test semua endpoint.
+| Method | Endpoint                         | Auth    | Description                              |
+| ------ | -------------------------------- | ------- | ---------------------------------------- |
+| POST   | `/api/auth/register`             | -       | Register user                            |
+| POST   | `/api/auth/login`                | -       | Login                                    |
+| GET    | `/api/products`                  | -       | List produk (filter, search, pagination) |
+| GET    | `/api/products/trends`           | -       | Produk tren (week/month)                 |
+| GET    | `/api/products/pre-order`        | -       | Produk pre-order                         |
+| GET    | `/api/products/recommendations`  | Token   | Rekomendasi AI by transaksi              |
+| GET    | `/api/products/trending-farmers` | -       | Petani tren                              |
+| GET    | `/api/categories/groups`         | -       | Grup komoditas                           |
+| GET    | `/api/search?q=`                 | -       | Search produk & petani                   |
+| POST   | `/api/transactions`              | Pembeli | Beli produk                              |
 
-### Login Credentials (Seed Data)
+## Seed Data
 
 Semua user password: `password123`
 
-| Email | Role | Nama |
-|-------|------|------|
-| budi@farm.id | PETANI | Pak Budi (Tani Makmur Jaya) |
-| sari@farm.id | PETANI | Bu Sari (Sari Bumi Lestari) |
-| adi@farm.id | PETANI | Pak Adi (Adi Tani Sejahtera) |
-| dewi@farm.id | PETANI | Bu Dewi (Dewi Agro Farm) |
-| eko@farm.id | PETANI | Pak Eko (Eko Rempah Nusantara) |
-| fitri@farm.id | PETANI | Bu Fitri (Fitri Organik) |
-| gunawan@farm.id | PETANI | Pak Gunawan (Gunawan Tani) |
-| heni@farm.id | PETANI | Bu Heni (Heni Berry Garden) |
-| indra@farm.id | PETANI | Pak Indra (Indra Perkasa Tani) |
-| juwita@farm.id | PETANI | Bu Juwita (Juwita Lestari) |
-| karta@farm.id | PETANI | Pak Karta (Karta Tani) |
-| laras@farm.id | PETANI | Bu Laras (Laras Rempah) |
-| dian@email.com | PEMBELI | Dian Pratama |
-| rudi@email.com | PEMBELI | Rudi Hartono |
+| Email           | Role    | Nama                           |
+| --------------- | ------- | ------------------------------ |
+| budi@farm.id    | PETANI  | Pak Budi (Tani Makmur Jaya)    |
+| sari@farm.id    | PETANI  | Bu Sari (Sari Bumi Lestari)    |
+| adi@farm.id     | PETANI  | Pak Adi (Adi Tani Sejahtera)   |
+| dewi@farm.id    | PETANI  | Bu Dewi (Dewi Agro Farm)       |
+| eko@farm.id     | PETANI  | Pak Eko (Eko Rempah Nusantara) |
+| fitri@farm.id   | PETANI  | Bu Fitri (Fitri Organik)       |
+| gunawan@farm.id | PETANI  | Pak Gunawan (Gunawan Tani)     |
+| heni@farm.id    | PETANI  | Bu Heni (Heni Berry Garden)    |
+| indra@farm.id   | PETANI  | Pak Indra (Indra Perkasa Tani) |
+| juwita@farm.id  | PETANI  | Bu Juwita (Juwita Lestari)     |
+| karta@farm.id   | PETANI  | Pak Karta (Karta Tani)         |
+| laras@farm.id   | PETANI  | Bu Laras (Laras Rempah)        |
+| dian@email.com  | PEMBELI | Dian Pratama                   |
+| rudi@email.com  | PEMBELI | Rudi Hartono                   |
 
-### Endpoint Utama
+## Development Commands
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/register` | - | Register user |
-| POST | `/api/auth/login` | - | Login |
-| GET | `/api/products` | - | List produk (filter, search, pagination) |
-| GET | `/api/products/trends` | - | Produk tren (week/month) |
-| GET | `/api/products/pre-order` | - | Produk pre-order |
-| GET | `/api/products/recommendations` | Token | Rekomendasi AI by transaksi |
-| GET | `/api/products/trending-farmers` | - | Petani tren |
-| GET | `/api/categories/groups` | - | Grup komoditas |
-| GET | `/api/search?q=` | - | Search produk & petani |
-| POST | `/api/transactions` | Pembeli | Beli produk |
-
-## Commands
-
-### Docker / Podman
+### Frontend
 
 ```bash
-docker compose up -d          # Start services
-docker compose down           # Stop services
-docker compose build          # Rebuild images
-docker compose logs -f        # View logs
-docker exec aic-market-api npx prisma db push   # Migrate
-docker exec aic-market-api npx prisma db seed   # Seed
-docker exec aic-market-api npm test             # Run tests
-docker exec -it aic-market-api sh               # Shell
+cd frontend
+npm install
+npm run dev
 ```
 
-Ganti `docker` dengan `podman` untuk Podman.
-
-### Development (Lokal)
+### Backend
 
 ```bash
 cd backend
 npm install
-npm run dev              # Hot reload
-npm test                 # Run tests
-npm run db:seed          # Seed database
-npm run db:studio        # Prisma Studio (DB GUI)
+npm run dev
 ```
 
 ## Testing
@@ -152,13 +168,13 @@ cd backend && npm test
 
 ## Grup Komoditas
 
-| Grup | Komoditas |
-|------|-----------|
-| 🌶️ SPICY GALA | Cabai rawit, keriting, besar, hijau, gendot |
-| 🍫 DESSERT PARTY | Kakao, vanilla, kopi arabika, kopi robusta, gula aren |
-| 🍓 BERRY PICNIC | Stroberi, blueberry, ceri tanah, murbei, ciplukan |
+| Grup              | Komoditas                                                                      |
+| ----------------- | ------------------------------------------------------------------------------ |
+| 🌶️ SPICY GALA     | Cabai rawit, keriting, besar, hijau, gendot                                    |
+| 🍫 DESSERT PARTY  | Kakao, vanilla, kopi arabika, kopi robusta, gula aren                          |
+| 🍓 BERRY PICNIC   | Stroberi, blueberry, ceri tanah, murbei, ciplukan                              |
 | 🫚 SPICE RUMBLING | Jahe, kunyit, lengkuas, kayu manis, pala, cengkeh, lada, serai, kemiri, kencur |
 
 ## License
 
-MIT
+Developer Muda

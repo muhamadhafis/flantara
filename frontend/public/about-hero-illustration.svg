@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="title">
+  <title>Illustration of Indonesian ingredient sourcing</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7F1"/>
+      <stop offset="100%" stop-color="#FAF1E9"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A85C32"/>
+      <stop offset="100%" stop-color="#6B4226"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" rx="40" fill="url(#bg)"/>
+  <path d="M107 378c16-28 48-52 84-60 34-7 72 4 98 26 22 18 38 44 53 68 13 21 28 44 48 52 22 9 54 5 77-6 21-10 44-32 54-59 9-24 9-52 0-76-10-25-31-43-53-52-25-10-56-12-83-5-30 7-56 24-76 46-14 15-24 35-33 54-8 18-13 39-25 55-20 25-58 36-88 28-29-7-51-31-52-62-1-20 3-41 12-59 0 0 1 26 9 44z" fill="#F0D7C4" opacity="0.9"/>
+  <path d="M544 207c-24-32-58-52-94-57-44-6-92 7-124 38-26 25-37 62-33 97 4 36 23 70 51 93 32 27 75 36 115 25 42-11 79-40 98-79 18-38 18-85-2-117z" fill="#D9A67D"/>
+  <path d="M470 183c-20 24-28 58-14 88 13 29 44 49 75 53 29 3 60-8 79-28 21-22 30-55 22-84-8-30-34-54-63-63-22-7-45-5-64 8-8 5-15 11-20 16z" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="587" cy="119" r="44" fill="#6B4226" opacity="0.15"/>
+  <g transform="translate(440 220)">
+    <rect x="-25" y="-40" width="220" height="160" rx="24" fill="#F7EFE5" stroke="#E2C6AF" stroke-width="6"/>
+    <path d="M20 24c0-17 14-30 30-30s30 13 30 30-14 30-30 30-30-13-30-30Z" fill="#A85C32"/>
+    <path d="M70 14c8 0 14 6 14 14s-6 14-14 14-14-6-14-14 6-14 14-14Z" fill="#6B4226"/>
+    <path d="M40 66h80" stroke="#A85C32" stroke-width="6" stroke-linecap="round"/>
+    <path d="M40 90h80" stroke="#A85C32" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M206 410c14-26 38-46 65-57 27-12 58-15 88-8 29 7 54 23 73 44 20 23 33 52 44 81 9 22 22 43 36 62 9 11 22 17 35 19 16 2 33-1 48-9 14-7 27-18 36-32l2-3" fill="none" stroke="#A85C32" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="570" cy="86" rx="14" ry="14" fill="#F7EFE5"/>
+  <path d="M133 298c18-22 45-38 74-44 32-6 65-4 94 10 24 12 44 32 55 57 10 23 14 50 6 75-7 22-22 41-39 57-21 20-48 33-76 35-30 2-59-11-81-31-23-20-40-48-44-79-4-30 3-62 17-89Z" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M615 340c24 0 42 19 42 42s-18 42-42 42-42-19-42-42 18-42 42-42Z" fill="#A85C32" opacity="0.2"/>
+  <path d="M594 352h15m-15 12h25" stroke="#6B4226" stroke-width="6" stroke-linecap="round"/>
+  <path d="M264 162c-18 18-40 30-64 36-29 7-59 6-86-4-26-11-50-29-68-52-17-22-29-48-33-76" fill="none" stroke="#A85C32" stroke-width="10" stroke-linecap="round"/>
+</svg>

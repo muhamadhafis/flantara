@@ -1,11 +1,84 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, ChevronDown, Check } from 'lucide-react';
 import { FarmerCard } from '@/components/farmer/FarmerCard';
 import { BotanicalDivider } from '@/components/brand/BotanicalDivider';
 import { mockFarmers } from '@/lib/mock/data';
+
+interface DropdownOption {
+  value: string;
+  label: string;
+}
+
+function LocationDropdown({
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  options: DropdownOption[];
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = options.find((o) => o.value === value) ?? options[0];
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  return (
+    <div ref={ref} className={className}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-border-medium bg-white text-sm font-medium text-coffee-dark hover:border-coffee-dark/25 hover:bg-cream-surface transition-colors duration-150 w-full justify-between"
+      >
+        <span>{selected.label}</span>
+        <ChevronDown
+          size={18}
+          className={`transition-transform duration-200 ${open ? 'rotate-180 text-terracotta' : 'text-coffee-text/40'}`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full mt-2 z-50 min-w-full w-full bg-white rounded-2xl shadow-xl border border-coffee-dark/10 overflow-hidden">
+          <div className="py-1.5">
+            {options.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-left transition-colors ${
+                    isSelected ? 'bg-terracotta/8 text-terracotta font-semibold' : 'text-coffee-text hover:bg-cream-surface'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {isSelected && <Check size={14} className="text-terracotta" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function FarmersDirectoryPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,7 +127,7 @@ export default function FarmersDirectoryPage() {
       {/* ── DIRECTORY CONTENT ───────────────────────────────── */}
       <div className="editorial-container pb-12">
         {/* Search & Filter Bar */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
+        <div className="flex flex-col md:flex-row gap-4 mb-6 relative">
           <div className="relative flex-1">
             <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-coffee-text/40" />
             <input
@@ -67,20 +140,16 @@ export default function FarmersDirectoryPage() {
             />
           </div>
 
-          <div className="w-full md:w-64">
-            <select
+          <div className="w-full md:w-64 relative">
+            <LocationDropdown
               value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-border-medium bg-white text-sm text-coffee-dark focus:outline-none focus:border-terracotta shadow-sm cursor-pointer"
-              aria-label="Filter by location"
-            >
-              <option value="">All Locations</option>
-              {locations.filter(Boolean).map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedLocation}
+              options={locations.map((loc) => ({
+                value: loc,
+                label: loc || 'All Locations',
+              }))}
+              className="w-full"
+            />
           </div>
         </div>
 
