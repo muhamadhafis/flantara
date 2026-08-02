@@ -1,30 +1,105 @@
 'use client';
 
-import { use, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, ShieldCheck, Truck, CreditCard, Lock } from 'lucide-react';
-import { mockProducts, mockTransactions } from '@/lib/mock/data';
+import { transactionsApi } from '@/lib/api';
+import type { Transaction } from '@/types';
 
-export default function CheckoutPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const transaction = mockTransactions.find((t) => t.id === id) || mockTransactions[0];
-  const product = transaction.product || mockProducts[0];
-
-  const [quantity, setQuantity] = useState(transaction.quantity || 5);
+export default function CheckoutPage({ params }: { params: { id: string } }) {
+  const { id } = params;
+  const [transaction, setTransaction] = useState<Transaction | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const [shippingDest, setShippingDest] = useState('Singapore (Marina Bay Sands)');
   const [orderType, setOrderType] = useState<'sample' | 'preorder' | 'buynow'>('buynow');
   const [placed, setPlaced] = useState(false);
+  const [submitLoading, setSubmitLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTransaction() {
+      setLoading(true);
+      const response = await transactionsApi.getById(id);
+      if (cancelled) return;
+
+      if (!response.success || !response.data) {
+        setNotFound(true);
+      } else {
+        setTransaction(response.data);
+        setQuantity(response.data.quantity || 1);
+      }
+
+      setLoading(false);
+    }
+
+    loadTransaction();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const handlePlaceOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitLoading(true);
+    setTimeout(() => {
+      setSubmitLoading(false);
+      setPlaced(true);
+    }, 800);
+  };
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-4">
+          <div className="h-8 w-56 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="aspect-[3/4] rounded-2xl bg-coffee-dark/5 animate-pulse" />
+            <div className="lg:col-span-2 space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-6 rounded-lg bg-coffee-dark/5 animate-pulse" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !transaction) {
+    return (
+      <div className="editorial-container py-20 text-center">
+        <span className="text-4xl mb-4 block">🔍</span>
+        <h1 className="font-serif text-2xl text-coffee-dark mb-2">Transaction not found</h1>
+        <p className="text-sm text-coffee-text/60 mb-4">Unable to load your checkout details.</p>
+        <Link href="/buyer/dashboard" className="text-sm font-medium text-terracotta hover:text-cta-primary transition-colors">
+          ← Back to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  const product = transaction.product;
+  if (!product) {
+    return (
+      <div className="editorial-container py-20 text-center">
+        <span className="text-4xl mb-4 block">⚠️</span>
+        <h1 className="font-serif text-2xl text-coffee-dark mb-2">Product details unavailable</h1>
+        <p className="text-sm text-coffee-text/60 mb-4">Please return to the dashboard and try again.</p>
+        <Link href="/buyer/dashboard" className="text-sm font-medium text-terracotta hover:text-cta-primary transition-colors">
+          ← Back to Dashboard
+        </Link>
+      </div>
+    );
+  }
 
   const price = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
   const itemTotal = price * quantity;
   const estShipping = 150000;
   const total = itemTotal + estShipping;
-
-  const handlePlaceOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPlaced(true);
-  };
 
   return (
     <div className="editorial-container py-8 md:py-12">

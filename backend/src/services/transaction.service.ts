@@ -119,8 +119,25 @@ export class TransactionService {
 
     if (!transaction) throw new NotFoundError('Transaction not found');
 
-    if (role !== 'ADMIN' && transaction.product.farmer.userId !== userId) {
-      throw new ForbiddenError('Only the farmer can update status');
+    const isFarmer = transaction.product.farmer.userId === userId;
+    const isBuyer = transaction.buyerId === userId;
+
+    if (role !== 'ADMIN') {
+      if (!isFarmer && !isBuyer) {
+        throw new ForbiddenError('Only involved parties can update status');
+      }
+
+      if (isBuyer && !isFarmer) {
+        if (status === 'CANCELLED' && transaction.status !== 'PENDING') {
+          throw new ForbiddenError('Buyer can only cancel PENDING orders');
+        }
+        if (status === 'COMPLETED' && transaction.status !== 'SHIPPED') {
+          throw new ForbiddenError('Buyer can only complete SHIPPED orders');
+        }
+        if (status !== 'CANCELLED' && status !== 'COMPLETED') {
+          throw new ForbiddenError('Buyer can only set status to CANCELLED or COMPLETED');
+        }
+      }
     }
 
     return prisma.transaction.update({

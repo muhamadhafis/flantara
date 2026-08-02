@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, Sparkles, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
+import { authApi } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,18 +16,30 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleEmailSubmit = (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (role === 'PETANI') {
-        router.push('/farmer/dashboard');
+    setError('');
+
+    try {
+      const res = await authApi.login({ email, password });
+      
+      if (res.success && res.data) {
+        if (res.data.user.role === 'PETANI') {
+          router.push('/farmer/dashboard');
+        } else {
+          router.push('/buyer/dashboard');
+        }
       } else {
-        router.push('/buyer/dashboard');
+        setError(res.message || res.errors?.[0]?.message || 'Login failed. Please check your credentials.');
       }
-    }, 800);
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleSignIn = () => {
@@ -44,7 +57,7 @@ export default function LoginPage() {
   const prefillDemo = (demoType: 'buyer' | 'farmer') => {
     if (demoType === 'buyer') {
       setRole('PEMBELI');
-      setEmail('dian@restaurant.com');
+      setEmail('dian@email.com');
       setPassword('password123');
     } else {
       setRole('PETANI');
@@ -149,6 +162,11 @@ export default function LoginPage() {
 
         {/* Email Login Form */}
         <form onSubmit={handleEmailSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold border border-red-100">
+              {error}
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold text-coffee-dark mb-1.5">
               Email Address

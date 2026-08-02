@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Send, ArrowRight, MapPin, RotateCcw } from 'lucide-react';
+import { Sparkles, ArrowRight, MapPin, RotateCcw } from 'lucide-react';
 import { MatchScore } from '@/components/ai/MatchScore';
 import { FlavorTag } from '@/components/product/FlavorTag';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
 import { AvailabilityBadge } from '@/components/product/AvailabilityBadge';
-import { mockMatchResults, getFarmerTrustTier } from '@/lib/mock/data';
+import { searchApi } from '@/lib/api';
+import { getFarmerTrustTier } from '@/lib/utils/trustTier';
+import type { Product, Farmer } from '@/types';
 
 type MatcherState = 'idle' | 'loading' | 'results';
 
@@ -23,17 +25,49 @@ export default function MatcherPage() {
   const [state, setState] = useState<MatcherState>('idle');
   const [query, setQuery] = useState('');
   const [loadingStep, setLoadingStep] = useState(0);
+  const [results, setResults] = useState<Product[]>([]);
+  const [farmers, setFarmers] = useState<Farmer[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = () => {
+  const extractFlavorNotes = (description?: string) => {
+    if (!description) return [];
+    return description
+      .split(/[.,]/)
+      .map((note) => note.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+  };
+
+  const handleSubmit = async () => {
     if (!query.trim()) return;
+
     setState('loading');
     setLoadingStep(0);
+    setError(null);
+    setResults([]);
+    setFarmers([]);
 
-    // Simulate loading steps
     const steps = loadingSteps.length;
     for (let i = 0; i < steps; i++) {
       setTimeout(() => setLoadingStep(i), (i + 1) * 700);
     }
+
+    try {
+      const response = await searchApi.search(query, 'all', 1, 10);
+      if (response.success && response.data) {
+        setResults(response.data.products ?? []);
+        setFarmers(response.data.farmers ?? []);
+      } else {
+        setResults([]);
+        setFarmers([]);
+        setError(response.message || 'Unable to load results.');
+      }
+    } catch {
+      setResults([]);
+      setFarmers([]);
+      setError('Network error while searching.');
+    }
+
     setTimeout(() => setState('results'), steps * 700 + 500);
   };
 
@@ -41,6 +75,9 @@ export default function MatcherPage() {
     setState('idle');
     setQuery('');
     setLoadingStep(0);
+    setResults([]);
+    setFarmers([]);
+    setError(null);
   };
 
   return (
@@ -103,9 +140,7 @@ export default function MatcherPage() {
               {/* Quick suggestions */}
               <div className="mt-8 md:mt-10">
                 <p className="text-xs text-coffee-text/40 text-center mb-3">Try these examples:</p>
-                <div className="flex md:flex-wrap overflow-x-auto gap-2 pb-1 md:justify-center scrollbar-none"
-                  style={{ scrollbarWidth: 'none' }}
-                >
+                <div className="flex md:flex-wrap overflow-x-auto gap-2 pb-1 md:justify-center scrollbar-none" style={{ scrollbarWidth: 'none' }}>
                   {[
                     'Dark chocolate mousse with smoky spice notes',
                     'Vanilla crème brûlée with tropical fruit',
@@ -137,7 +172,6 @@ export default function MatcherPage() {
             className="editorial-container py-20"
           >
             <div className="max-w-md mx-auto text-center">
-              {/* Animated icon */}
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
@@ -146,16 +180,12 @@ export default function MatcherPage() {
                 <Sparkles size={24} className="text-gold" />
               </motion.div>
 
-              {/* Steps */}
               <div className="space-y-3">
                 {loadingSteps.map((step, i) => (
                   <motion.p
                     key={step}
                     initial={{ opacity: 0, x: -10 }}
-                    animate={{
-                      opacity: i <= loadingStep ? 1 : 0.3,
-                      x: 0,
-                    }}
+                    animate={{ opacity: i <= loadingStep ? 1 : 0.3, x: 0 }}
                     transition={{ duration: 0.3, delay: i * 0.1 }}
                     className={`text-sm ${i <= loadingStep ? 'text-coffee-text' : 'text-coffee-text/30'}`}
                   >
@@ -179,7 +209,6 @@ export default function MatcherPage() {
             transition={{ duration: 0.5 }}
             className="editorial-container py-8"
           >
-            {/* Query recap */}
             <div className="bg-cream-surface rounded-xl border border-border-subtle p-4 mb-6 flex items-start justify-between">
               <div>
                 <p className="text-xs text-coffee-text/40 mb-1">Your input</p>
@@ -194,89 +223,99 @@ export default function MatcherPage() {
               </button>
             </div>
 
-            {/* Results header */}
             <div className="mb-8">
               <h2 className="font-serif text-2xl font-bold text-coffee-dark mb-1">
-                {mockMatchResults.length} ingredients matched your recipe
+                {results.length} ingredients matched your recipe
               </h2>
               <p className="text-sm text-coffee-text/60">
                 Ranked by sensory profile compatibility with your dish.
               </p>
+              {farmers.length > 0 && (
+                <p className="text-xs text-coffee-text/50 mt-1">
+                  Plus {farmers.length} matched farmers.
+                </p>
+              )}
+              {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
             </div>
 
-            {/* Result cards */}
             <div className="space-y-4">
-              {mockMatchResults.map((result, i) => {
-                const trustTier = getFarmerTrustTier(result.product.farmer);
-                const price = typeof result.product.price === 'string' ? parseFloat(result.product.price) : result.product.price;
+              {results.length > 0 ? (
+                results.map((product, i) => {
+                  const trustTier = getFarmerTrustTier(product.farmer);
+                  const price = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
+                  const matchedNotes = extractFlavorNotes(product.description);
+                  const score = Math.min(100, Math.max(55, 100 - i * 8));
 
-                return (
-                  <motion.div
-                    key={result.product.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: i * 0.15 }}
-                    className="bg-cream-surface rounded-xl border border-border-subtle p-5 md:p-6 hover:shadow-card transition-shadow"
-                  >
-                    <div className="flex flex-col md:flex-row md:items-start gap-5">
-                      {/* Match Score */}
-                      <div className="flex-shrink-0 self-center md:self-start">
-                        <MatchScore score={result.score} size="lg" />
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1">
-                        <div className="flex items-center gap-1 mb-1">
-                          <MapPin size={12} className="text-terracotta" />
-                          <span className="text-xs font-medium text-terracotta">
-                            {result.product.farmer.location}
-                          </span>
+                  return (
+                    <motion.div
+                      key={product.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: i * 0.1 }}
+                      className="bg-cream-surface rounded-xl border border-border-subtle p-5 md:p-6 hover:shadow-card transition-shadow"
+                    >
+                      <div className="flex flex-col md:flex-row md:items-start gap-5">
+                        <div className="flex-shrink-0 self-center md:self-start">
+                          <MatchScore score={score} size="lg" />
                         </div>
 
-                        <h3 className="font-serif text-xl font-semibold text-coffee-dark mb-2">
-                          {result.product.name}
-                        </h3>
-
-                        {/* Matched notes */}
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {result.matchedNotes.map((note) => (
-                            <FlavorTag key={note} label={note} size="md" />
-                          ))}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3 mb-3">
-                          <TrustBadge tier={trustTier} size="sm" />
-                          <AvailabilityBadge
-                            status={result.product.status}
-                            isLimited={result.product.stock < 20}
-                          />
-                        </div>
-
-                        <p className="text-sm text-coffee-text/60 line-clamp-2 mb-3">
-                          {result.product.description}
-                        </p>
-
-                        <div className="flex items-end justify-between pt-3 border-t border-border-subtle">
-                          <div>
-                            <p className="text-xs text-coffee-text/40">From</p>
-                            <p className="text-lg font-bold text-coffee-dark">
-                              {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(price)}
-                              <span className="text-xs font-normal text-coffee-text/50 ml-1">/ {result.product.unit}</span>
-                            </p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-1 mb-1">
+                            <MapPin size={12} className="text-terracotta" />
+                            <span className="text-xs font-medium text-terracotta">
+                              {product.farmer.location}
+                            </span>
                           </div>
-                          <Link
-                            href={`/products/${result.product.slug || result.product.id}`}
-                            className="inline-flex items-center gap-1 text-sm font-medium text-terracotta hover:text-cta-primary transition-colors"
-                          >
-                            View Ingredient
-                            <ArrowRight size={14} />
-                          </Link>
+
+                          <h3 className="font-serif text-xl font-semibold text-coffee-dark mb-2">
+                            {product.name}
+                          </h3>
+
+                          <div className="flex flex-wrap gap-1.5 mb-3">
+                            {matchedNotes.map((note) => (
+                              <FlavorTag key={note} label={note} size="md" />
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 mb-3">
+                            <TrustBadge tier={trustTier} size="sm" />
+                            <AvailabilityBadge status={product.status} isLimited={product.stock < 20} />
+                          </div>
+
+                          <p className="text-sm text-coffee-text/60 line-clamp-2 mb-3">
+                            {product.description}
+                          </p>
+
+                          <div className="flex items-end justify-between pt-3 border-t border-border-subtle">
+                            <div>
+                              <p className="text-xs text-coffee-text/40">From</p>
+                              <p className="text-lg font-bold text-coffee-dark">
+                                {new Intl.NumberFormat('id-ID', {
+                                  style: 'currency',
+                                  currency: 'IDR',
+                                  maximumFractionDigits: 0,
+                                }).format(price)}
+                                <span className="text-xs font-normal text-coffee-text/50 ml-1">/ {product.unit}</span>
+                              </p>
+                            </div>
+                            <Link
+                              href={`/products/${product.slug || product.id}`}
+                              className="inline-flex items-center gap-1 text-sm font-medium text-terracotta hover:text-cta-primary transition-colors"
+                            >
+                              View Ingredient
+                              <ArrowRight size={14} />
+                            </Link>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                    </motion.div>
+                  );
+                })
+              ) : (
+                <div className="text-center py-12 rounded-2xl bg-cream-surface border border-border-subtle">
+                  <p className="text-sm text-coffee-text/60">No ingredients matched your search yet.</p>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

@@ -1,30 +1,66 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Package, Sparkles } from 'lucide-react';
-import { mockCategories } from '@/lib/mock/data';
+import { toast } from 'react-hot-toast';
+import { categoriesApi, productsApi } from '@/lib/api';
+import { ProductStatus } from '@/types';
+import type { Category } from '@/types';
 
 export default function NewProductPage() {
   const router = useRouter();
   const [name, setName] = useState('');
-  const [categoryId, setCategoryId] = useState(mockCategories[0].id);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryId, setCategoryId] = useState('');
   const [price, setPrice] = useState('');
   const [unit, setUnit] = useState('kg');
   const [stock, setStock] = useState('100');
-  const [status, setStatus] = useState('AVAILABLE');
+  const [status, setStatus] = useState<ProductStatus>(ProductStatus.AVAILABLE);
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    async function loadCategories() {
+      const response = await categoriesApi.getAll();
+      if (response.success && response.data && response.data.length > 0) {
+        setCategories(response.data);
+        setCategoryId(response.data[0].id);
+      }
+    }
+
+    loadCategories();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      router.push('/farmer/dashboard');
-    }, 800);
+
+    const response = await productsApi.create({
+      name,
+      categoryId,
+      description,
+      price: Number(price),
+      unit,
+      stock: Number(stock),
+      status,
+      images: [],
+    });
+
+    if (response.success && response.data) {
+      toast.success('Produk berhasil ditambahkan!');
+      router.push('/farmer/products');
+      return;
+    }
+
+    const errorMsg = response.message || 'Gagal menambahkan produk.';
+    setError(errorMsg);
+    toast.error(errorMsg);
+    setLoading(false);
   };
 
   return (
@@ -82,7 +118,7 @@ export default function NewProductPage() {
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none"
               >
-                {mockCategories.map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.icon} {cat.name}
                   </option>
@@ -96,7 +132,7 @@ export default function NewProductPage() {
               </label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={(e) => setStatus(e.target.value as ProductStatus)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none"
               >
                 <option value="AVAILABLE">Available Now</option>
@@ -163,11 +199,13 @@ export default function NewProductPage() {
             />
           </div>
 
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
           <div className="pt-2">
             <button
               type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-cta-primary text-cream-base font-semibold text-sm hover:bg-cta-primary-hover transition-colors flex items-center justify-center gap-2"
+              disabled={loading || !categoryId}
+              className="w-full py-3.5 rounded-xl bg-cta-primary text-cream-base font-semibold text-sm hover:bg-cta-primary-hover transition-colors flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-coffee-text/10"
             >
               {loading ? (
                 <span>Publishing Listing...</span>

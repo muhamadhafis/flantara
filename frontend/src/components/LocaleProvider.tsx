@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { Locale, TranslationSet, TRANSLATIONS } from '@/lib/locale';
 
 interface LocaleContextValue {
@@ -13,11 +13,14 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window === 'undefined') return 'en';
+  const [locale, setLocaleState] = useState<Locale>('en');
+
+  useEffect(() => {
     const savedLocale = window.localStorage.getItem('flantara-locale');
-    return savedLocale === 'id' || savedLocale === 'en' ? savedLocale : 'en';
-  });
+    if (savedLocale === 'id' || savedLocale === 'en') {
+      setLocaleState(savedLocale);
+    }
+  }, []);
 
   const setLocale = (value: Locale) => {
     window.localStorage.setItem('flantara-locale', value);

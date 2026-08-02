@@ -89,7 +89,7 @@ export function TrustFrameworkSection() {
         </div>
 
         {/* Interactive Tab Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-4xl mx-auto mb-8 md:mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 w-full mb-8 md:mb-10">
           {tiersData.map((item) => {
             const isActive = activeTier === item.tier;
             const Icon = item.icon;
@@ -130,7 +130,7 @@ export function TrustFrameworkSection() {
         </div>
 
         {/* Interactive Detailed Proof Card */}
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTier}

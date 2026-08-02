@@ -69,6 +69,7 @@ model Category {
   name     String
   slug     String    @unique
   icon     String?
+  image    String?
   group    Group
   products Product[]
   createdAt DateTime @default(now())

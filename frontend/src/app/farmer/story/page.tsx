@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Sparkles, CheckCircle2, RotateCcw, Save, Globe } from 'lucide-react';
-import { mockFarmers } from '@/lib/mock/data';
+import { usersApi } from '@/lib/api';
+import type { User } from '@/types';
 
 export default function FarmerStoryGeneratorPage() {
-  const farmer = mockFarmers[0];
+  const [user, setUser] = useState<User | null>(null);
   const [step, setStep] = useState<'form' | 'generating' | 'preview'>('form');
+  const [loading, setLoading] = useState(true);
 
   // Form fields
   const [formData, setFormData] = useState({
-    farmLocation: farmer.location,
+    farmLocation: '',
     commodity: 'Kakao Nusantara',
     cultivationMethod: 'Organic Agroforestry (EU Certified)',
     soilInfo: 'Volcanic rich soil, 600m altitude',
@@ -20,10 +22,31 @@ export default function FarmerStoryGeneratorPage() {
     fermentationDuration: '7 Days Full Fermentation in Wooden Boxes',
     dryingMethod: 'Natural Sun Drying on Raised Bamboo Racks',
     familyHistory: 'Third-generation cacao farming family since 1978',
-    additionalDetails: 'Fermendation process yields distinct fruity, citrus, and caramel notes.',
+    additionalDetails: 'Fermentation process yields distinct fruity, citrus, and caramel notes.',
   });
 
   const [generatedStory, setGeneratedStory] = useState('');
+
+  useEffect(() => {
+    async function loadUser() {
+      const response = await usersApi.getMe();
+      if (response.success && response.data) {
+        const userData = response.data;
+        setUser(userData);
+        const farmer = userData.farmer;
+        if (farmer) {
+          setFormData((current) => ({
+            ...current,
+            farmLocation: farmer.location || current.farmLocation,
+            familyHistory: farmer.bio || current.familyHistory,
+          }));
+        }
+      }
+      setLoading(false);
+    }
+
+    loadUser();
+  }, []);
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,11 +54,26 @@ export default function FarmerStoryGeneratorPage() {
 
     setTimeout(() => {
       setGeneratedStory(
-        `High in the volcanic highlands of ${formData.farmLocation}, ${farmer.user.name}'s family has nurtured ${formData.commodity.toLowerCase()} for three generations. Cultivated through ${formData.cultivationMethod.toLowerCase()} on ${formData.soilInfo.toLowerCase()}, each pod represents decades of agricultural wisdom.\n\nAfter a painstaking ${formData.harvestMethod.toLowerCase()}, the beans undergo a strict ${formData.fermentationDuration.toLowerCase()}, followed by ${formData.dryingMethod.toLowerCase()}. This meticulous craft brings forth extraordinary depth — notes of deep cocoa, roasted caramel, and subtle tropical acidity prized by artisan chocolatiers worldwide.`
+        `High in the volcanic highlands of ${formData.farmLocation}, ${user?.name || 'the farmer'}'s family has nurtured ${formData.commodity.toLowerCase()} for three generations. Cultivated through ${formData.cultivationMethod.toLowerCase()} on ${formData.soilInfo.toLowerCase()}, each harvest reflects decades of agricultural knowledge.\n\nAfter a careful ${formData.harvestMethod.toLowerCase()}, the beans undergo ${formData.fermentationDuration.toLowerCase()}, followed by ${formData.dryingMethod.toLowerCase()}. This craft brings forth extraordinary depth — notes of deep cocoa, roasted caramel, and subtle tropical acidity prized by artisan chocolatiers worldwide.`
       );
       setStep('preview');
     }, 1500);
   };
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-4">
+          <div className="h-8 w-64 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, idx) => (
+              <div key={idx} className="h-48 rounded-2xl bg-coffee-dark/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="editorial-container py-8 md:py-12">

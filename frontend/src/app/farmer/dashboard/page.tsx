@@ -1,15 +1,108 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight, Edit2, Trash2 } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
-import { mockFarmers, mockProducts, getFarmerTrustTier } from '@/lib/mock/data';
+import { farmersApi, productsApi, usersApi } from '@/lib/api';
+import { getFarmerTrustTier } from '@/lib/utils/trustTier';
+import type { Farmer, Product } from '@/types';
 
 export default function FarmerDashboardPage() {
-  const farmer = mockFarmers[0]; // Bu Sari
+  const [farmer, setFarmer] = useState<Farmer | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    async function loadFarmerData() {
+      setLoading(true);
+      const userRes = await usersApi.getMe();
+      if (!userRes.success || !userRes.data?.farmer) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+
+      const farmerProfile = {
+        ...userRes.data.farmer,
+        user: { name: userRes.data.name, id: userRes.data.id, avatar: userRes.data.avatar }
+      };
+      setFarmer(farmerProfile);
+
+      const productsRes = await productsApi.getAll({ farmerId: farmerProfile.id, limit: 20 });
+      if (productsRes.success && productsRes.data) {
+        setProducts(productsRes.data);
+      }
+
+      setLoading(false);
+    }
+
+    loadFarmerData();
+  }, []);
+
+  const handleDeleteProduct = (productId: string) => {
+    setProductToDelete(productId);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    
+    setIsDeleting(true);
+    try {
+      const res = await productsApi.delete(productToDelete);
+      if (res.success) {
+        setProducts(products.filter(p => p.id !== productToDelete));
+        toast.success('Produk berhasil dihapus');
+      } else {
+        toast.error(res.message || 'Gagal menghapus produk');
+      }
+    } catch (err: any) {
+      toast.error('Terjadi kesalahan yang tidak terduga');
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalOpen(false);
+      setProductToDelete(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-4">
+          <div className="h-8 w-48 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-28 rounded-3xl bg-coffee-dark/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !farmer) {
+    return (
+      <div className="editorial-container py-20 text-center">
+        <span className="text-4xl mb-4 block">🔒</span>
+        <h1 className="font-serif text-2xl text-coffee-dark mb-2">Farmer dashboard unavailable</h1>
+        <p className="text-sm text-coffee-text/60 mb-4">Please sign in as a farmer to access your dashboard.</p>
+        <Link href="/auth/login" className="text-sm font-medium text-terracotta hover:text-cta-primary transition-colors">
+          ← Go to Login
+        </Link>
+      </div>
+    );
+  }
+
   const trustTier = getFarmerTrustTier(farmer);
-  const farmerProducts = mockProducts.filter((p) => p.farmerId === farmer.id);
 
   return (
     <div className="editorial-container py-8 md:py-12">
@@ -55,9 +148,9 @@ export default function FarmerDashboardPage() {
       {/* Top Stat Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8 md:mb-10">
         {[
-          { label: 'Active Listings', value: farmerProducts.length.toString(), icon: Package, href: '#listings' },
+          { label: 'Active Listings', value: products.length.toString(), icon: Package, href: '#listings' },
           { label: 'Export Readiness', value: '78%', icon: Globe2, href: '/farmer/export-readiness' },
-          { label: 'Trust Tier', value: 'Verified', icon: Award, href: '#' },
+          { label: 'Trust Tier', value: trustTier, icon: Award, href: '#' },
           { label: 'Pending Inquiries', value: '4', icon: Sparkles, href: '#' },
         ].map((stat, i) => (
           <motion.a
@@ -91,30 +184,53 @@ export default function FarmerDashboardPage() {
           </div>
 
           <div className="space-y-4">
-            {farmerProducts.map((product) => (
-              <div
-                key={product.id}
-                className="flex items-center justify-between p-4 rounded-xl bg-cream-base border border-border-subtle"
-              >
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-serif text-base font-semibold text-coffee-dark">{product.name}</h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-terracotta/10 text-terracotta font-medium">
-                      {product.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-coffee-text/60">
-                    Stock: {product.stock} {product.unit} • Price: Rp {Number(product.price).toLocaleString()} / {product.unit}
-                  </p>
-                </div>
-                <Link
-                  href={`/products/${product.slug || product.id}`}
-                  className="px-3 py-1.5 rounded-lg bg-cta-primary text-cream-base text-xs font-medium hover:bg-cta-primary-hover transition-colors"
+            {products.length > 0 ? (
+              products.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between p-4 rounded-xl bg-cream-base border border-border-subtle"
                 >
-                  View Page
-                </Link>
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-serif text-base font-semibold text-coffee-dark">{product.name}</h3>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-terracotta/10 text-terracotta font-medium">
+                        {product.status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-coffee-text/60">
+                      Stock: {product.stock} {product.unit} • Price: Rp {Number(product.price).toLocaleString()} / {product.unit}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/farmer/products/${product.id}/edit`}
+                      className="p-2 rounded-lg bg-cream-surface text-coffee-dark border border-border-subtle hover:border-terracotta hover:text-terracotta transition-colors"
+                      title="Edit Product"
+                    >
+                      <Edit2 size={16} />
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteProduct(product.id)}
+                      className="p-2 rounded-lg bg-cream-surface text-coffee-dark border border-border-subtle hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition-colors"
+                      title="Delete Product"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                    <Link
+                      href={`/products/${product.slug || product.id}`}
+                      className="px-3 py-1.5 rounded-lg bg-cta-primary text-cream-base text-xs font-medium hover:bg-cta-primary-hover transition-colors"
+                    >
+                      View
+                    </Link>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-12">
+                <span className="text-3xl mb-3 block">🌱</span>
+                <p className="text-sm text-coffee-text/60">No products listed yet.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -162,6 +278,18 @@ export default function FarmerDashboardPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={deleteModalOpen}
+        title="Hapus Produk"
+        message="Apakah Anda yakin ingin menghapus produk ini dari etalase Anda? Aksi ini tidak dapat dibatalkan."
+        confirmText="Ya, Hapus Produk"
+        cancelText="Batal"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteModalOpen(false)}
+        isLoading={isDeleting}
+        isDestructive={true}
+      />
     </div>
   );
 }

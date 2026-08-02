@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Lock, Mail, User as UserIcon, Phone, ArrowRight, Eye, EyeOff, Sparkles, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
+import { authApi } from '@/lib/api';
+import { Role } from '@/types';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [role, setRole] = useState<'PETANI' | 'PEMBELI'>('PEMBELI');
+  const [role, setRole] = useState<Role>(Role.PEMBELI);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -17,18 +19,30 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (role === 'PETANI') {
-        router.push('/farmer/dashboard');
+    setError('');
+
+    try {
+      const res = await authApi.register({ email, password, name, phone, role });
+      
+      if (res.success && res.data) {
+        if (res.data.user.role === 'PETANI') {
+          router.push('/farmer/dashboard');
+        } else {
+          router.push('/buyer/dashboard');
+        }
       } else {
-        router.push('/buyer/dashboard');
+        setError(res.message || res.errors?.[0]?.message || 'Registration failed. Please try again.');
       }
-    }, 800);
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleSignUp = () => {
@@ -69,9 +83,9 @@ export default function RegisterPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setRole('PEMBELI')}
+              onClick={() => setRole(Role.PEMBELI)}
               className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                role === 'PEMBELI'
+                role === Role.PEMBELI
                   ? 'border-terracotta bg-terracotta/5 text-coffee-dark font-bold shadow-sm ring-2 ring-terracotta/10'
                   : 'border-border-medium bg-cream-surface text-coffee-dark/70 hover:border-coffee-dark/30'
               }`}
@@ -87,9 +101,9 @@ export default function RegisterPage() {
 
             <button
               type="button"
-              onClick={() => setRole('PETANI')}
+              onClick={() => setRole(Role.PETANI)}
               className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                role === 'PETANI'
+                role === Role.PETANI
                   ? 'border-terracotta bg-terracotta/5 text-coffee-dark font-bold shadow-sm ring-2 ring-terracotta/10'
                   : 'border-border-medium bg-cream-surface text-coffee-dark/70 hover:border-coffee-dark/30'
               }`}
@@ -150,6 +164,11 @@ export default function RegisterPage() {
 
         {/* Email Register Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold border border-red-100">
+              {error}
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold text-coffee-dark mb-1.5">
               Full Name

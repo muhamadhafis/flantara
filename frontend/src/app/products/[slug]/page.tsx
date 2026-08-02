@@ -1,23 +1,99 @@
 'use client';
 
-import { use } from 'react';
+import { use, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { MapPin, ArrowLeft, MessageCircle, Lock, Package, Star, Eye, TrendingUp, CheckCircle, Circle, Sparkles } from 'lucide-react';
+import { MapPin, ArrowLeft, MessageCircle, Lock, Package, Star, Eye, TrendingUp, CheckCircle, Circle, Sparkles, X, ShoppingCart } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
 import { FlavorTag } from '@/components/product/FlavorTag';
 import { AvailabilityBadge } from '@/components/product/AvailabilityBadge';
 import { SensoryProfile } from '@/components/product/SensoryProfile';
 import { BotanicalDivider } from '@/components/brand/BotanicalDivider';
-import { mockProducts, getFarmerTrustTier, productFlavorNotes, sensoryProfiles, mockExportReadiness } from '@/lib/mock/data';
+import { productsApi, usersApi, transactionsApi } from '@/lib/api';
+import { getFarmerTrustTier } from '@/lib/utils/trustTier';
 import { cn } from '@/lib/utils';
+import type { Product, SensoryProfile as SensoryProfileType } from '@/types';
+
+const defaultSensoryProfile: SensoryProfileType = {
+  aroma: 65,
+  sweetness: 55,
+  acidity: 50,
+  body: 70,
+  roasted: 60,
+  spice: 45,
+  fruity: 55,
+  floral: 40,
+};
 
 export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const product = mockProducts.find((p) => p.slug === slug || p.id === slug);
+  const router = useRouter();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [user, setUser] = useState<any>(null);
 
-  if (!product) {
+  // Checkout states
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      setLoading(true);
+      
+      const [productRes, userRes] = await Promise.all([
+        productsApi.getById(slug),
+        usersApi.getMe()
+      ]);
+      
+      if (cancelled) return;
+
+      if (userRes.success && userRes.data) {
+        setUser(userRes.data);
+      }
+
+      if (!productRes.success || !productRes.data) {
+        setNotFound(true);
+        setProduct(null);
+      } else {
+        setProduct(productRes.data);
+        setNotFound(false);
+      }
+
+      setLoading(false);
+    }
+
+    loadData();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-6">
+          <div className="h-8 w-56 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="aspect-square rounded-2xl bg-coffee-dark/5 animate-pulse" />
+            <div className="space-y-4">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-6 rounded-lg bg-coffee-dark/5 animate-pulse" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !product) {
     return (
       <div className="editorial-container py-20 text-center">
         <span className="text-4xl mb-4 block">🔍</span>
@@ -31,9 +107,56 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   }
 
   const trustTier = getFarmerTrustTier(product.farmer);
-  const flavorNotes = productFlavorNotes[product.id] || [];
-  const sensory = sensoryProfiles[product.slug?.replace(/-/g, '-') || ''] || sensoryProfiles['sulawesi-cacao'];
+  const flavorNotes = product.description
+    ? product.description
+        .split(/[.,]/)
+        .map((note) => note.trim())
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+  const sensory = defaultSensoryProfile;
   const price = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
+
+  const handleOrderClick = () => {
+    if (!user) {
+      toast('Silakan login terlebih dahulu untuk memesan', { icon: '🔒' });
+      router.push(`/auth/login?redirect=/products/${slug}`);
+      return;
+    }
+    
+    // Prevent farmers from ordering their own product or any product if you only want buyers
+    // Wait, let's just allow anyone to order or check if role is PEMBELI
+    if (user.role === 'PETANI') {
+      toast.error('Akun Petani tidak dapat membuat pesanan.');
+      return;
+    }
+
+    setIsCheckoutModalOpen(true);
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!product) return;
+    
+    setIsSubmitting(true);
+    try {
+      const res = await transactionsApi.create({
+        productId: product.id,
+        quantity: quantity
+      });
+      
+      if (res.success) {
+        toast.success('Pesanan berhasil dibuat!');
+        setIsCheckoutModalOpen(false);
+        router.push('/buyer/dashboard'); // Or somewhere else
+      } else {
+        toast.error(res.message || 'Gagal membuat pesanan');
+      }
+    } catch (err: any) {
+      toast.error('Terjadi kesalahan sistem');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div>
@@ -171,19 +294,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
             {/* CTAs */}
             <div className="flex flex-wrap gap-3">
-              <button className="flex items-center gap-2 px-6 py-3 rounded-xl bg-cta-primary text-cream-base font-medium text-sm hover:bg-cta-primary-hover transition-colors">
-                <MessageCircle size={16} />
-                Contact Farmer
+              <button 
+                onClick={handleOrderClick}
+                className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-cta-primary text-cream-base font-bold text-sm hover:bg-cta-primary-hover transition-colors shadow-sm"
+              >
+                <ShoppingCart size={18} />
+                Pesan Sekarang
               </button>
-              {product.status === 'PRE_ORDER' && (
-                <button className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gold text-coffee-dark font-medium text-sm hover:bg-gold/90 transition-colors">
-                  <Lock size={16} />
-                  Lock Pre-Order
-                </button>
-              )}
-              <button className="flex items-center gap-2 px-6 py-3 rounded-xl border border-border-medium text-coffee-dark font-medium text-sm hover:border-terracotta hover:text-terracotta transition-colors">
-                <Package size={16} />
-                Request Sample
+              
+              <button className="flex items-center gap-2 px-6 py-3.5 rounded-xl border border-border-medium text-coffee-dark font-medium text-sm hover:border-terracotta hover:text-terracotta transition-colors bg-cream-surface">
+                <MessageCircle size={18} />
+                Tanya Petani
               </button>
             </div>
           </motion.div>
@@ -304,58 +425,102 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      {/* ── EXPORT READINESS ─────────────────────────────────── */}
-      <section className="editorial-container py-12">
-        <h2 className="font-serif text-2xl font-bold text-coffee-dark mb-2">
-          Export Readiness
-        </h2>
-        <p className="text-sm text-coffee-text/60 mb-6">
-          Indonesia → {mockExportReadiness.destinationCountry}
-        </p>
+      {/* ── CHECKOUT MODAL ───────────────────────────────────── */}
+      {isCheckoutModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-coffee-dark/40 backdrop-blur-sm"
+            onClick={() => !isSubmitting && setIsCheckoutModalOpen(false)}
+          />
 
-        <div className="bg-cream-surface rounded-xl border border-border-subtle p-6 max-w-xl">
-          {/* Progress */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-2xl font-bold text-coffee-dark">{mockExportReadiness.percentage}%</span>
-            <span className="text-xs text-coffee-text/50">
-              {mockExportReadiness.completedCount} of {mockExportReadiness.totalCount} requirements
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-coffee-text/5 overflow-hidden mb-6">
-            <motion.div
-              className="h-full rounded-full bg-terracotta"
-              initial={{ width: 0 }}
-              animate={{ width: `${mockExportReadiness.percentage}%` }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            />
-          </div>
-
-          {/* Checklist */}
-          <div className="space-y-3">
-            {mockExportReadiness.requirements.map((req) => (
-              <div
-                key={req.id}
-                className="flex items-start gap-3"
+          {/* Modal */}
+          <div className="relative w-full max-w-md bg-cream-base rounded-2xl shadow-xl overflow-hidden border border-border-subtle">
+            <div className="flex items-center justify-between p-5 border-b border-border-subtle bg-cream-surface">
+              <h3 className="font-serif text-xl font-bold text-coffee-dark">Checkout Pesanan</h3>
+              <button 
+                onClick={() => !isSubmitting && setIsCheckoutModalOpen(false)}
+                className="p-2 text-coffee-text/60 hover:text-terracotta transition-colors rounded-full hover:bg-terracotta/10"
               >
-                {req.completed ? (
-                  <CheckCircle size={18} className="text-green-600 mt-0.5 flex-shrink-0" />
-                ) : (
-                  <Circle size={18} className="text-coffee-text/20 mt-0.5 flex-shrink-0" />
-                )}
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-6">
+              <div className="flex items-start gap-4 mb-6 pb-6 border-b border-border-subtle">
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-border-subtle flex-shrink-0 relative">
+                  {product.images[0] ? (
+                    <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-xl">📦</div>
+                  )}
+                </div>
                 <div>
-                  <p className={cn(
-                    'text-sm font-medium',
-                    req.completed ? 'text-coffee-text' : 'text-coffee-text/50'
-                  )}>
-                    {req.label}
+                  <h4 className="font-serif text-lg font-bold text-coffee-dark leading-tight mb-1">{product.name}</h4>
+                  <p className="text-sm text-coffee-text/60 mb-2">{product.farmer.farmName}</p>
+                  <p className="text-sm font-semibold text-terracotta">
+                    {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(price)} <span className="text-xs text-coffee-text/50 font-normal">/ {product.unit}</span>
                   </p>
-                  <p className="text-xs text-coffee-text/40">{req.description}</p>
                 </div>
               </div>
-            ))}
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-coffee-dark mb-2">
+                  Kuantitas ({product.unit})
+                </label>
+                <div className="flex items-center gap-3">
+                  <button 
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    disabled={quantity <= 1 || isSubmitting}
+                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-cream-surface border border-border-medium hover:border-terracotta hover:text-terracotta disabled:opacity-50 transition-colors"
+                  >
+                    -
+                  </button>
+                  <input 
+                    type="number" 
+                    value={quantity}
+                    onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                    disabled={isSubmitting}
+                    className="w-20 h-10 text-center font-semibold text-coffee-dark bg-transparent border-b-2 border-border-medium focus:border-terracotta focus:outline-none"
+                    min="1"
+                    max={product.stock}
+                  />
+                  <button 
+                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                    disabled={quantity >= product.stock || isSubmitting}
+                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-cream-surface border border-border-medium hover:border-terracotta hover:text-terracotta disabled:opacity-50 transition-colors"
+                  >
+                    +
+                  </button>
+                </div>
+                <p className="text-xs text-coffee-text/50 mt-2">
+                  Stok tersedia: {product.stock} {product.unit}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between mb-8 p-4 bg-terracotta/5 rounded-xl border border-terracotta/10">
+                <span className="text-sm font-medium text-coffee-text">Total Pembayaran</span>
+                <span className="font-serif text-xl font-bold text-coffee-dark">
+                  {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(price * quantity)}
+                </span>
+              </div>
+
+              <button
+                onClick={handleConfirmOrder}
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-cta-primary text-cream-base font-bold shadow-sm hover:bg-cta-primary-hover transition-colors disabled:opacity-70"
+              >
+                {isSubmitting ? (
+                  <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                ) : (
+                  <>Konfirmasi Pesanan</>
+                )}
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      )}
+
     </div>
   );
 }

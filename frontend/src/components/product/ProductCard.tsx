@@ -9,7 +9,7 @@ import type { Product } from '@/types';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
 import { FlavorTag } from '@/components/product/FlavorTag';
 import { AvailabilityBadge } from '@/components/product/AvailabilityBadge';
-import { getFarmerTrustTier, productFlavorNotes } from '@/lib/mock/data';
+import { getFarmerTrustTier } from '@/lib/utils/trustTier';
 import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
@@ -20,9 +20,8 @@ interface ProductCardProps {
 
 export function ProductCard({ product, className, variant = 'default' }: ProductCardProps) {
   const trustTier = getFarmerTrustTier(product.farmer);
-  const flavorNotes = productFlavorNotes[product.id] || [];
   const price = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
-  const slug = product.slug || product.id;
+  const slug = product.id; // use id — backend has no slug field
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -41,7 +40,7 @@ export function ProductCard({ product, className, variant = 'default' }: Product
           'relative overflow-hidden bg-coffee-dark/5',
           variant === 'compact' ? 'h-40' : 'h-52 md:h-56'
         )}>
-          {product.images[0] && !imgError ? (
+          {product.images?.[0] && !imgError ? (
             <Image
               src={product.images[0]}
               alt={product.name}
@@ -52,7 +51,7 @@ export function ProductCard({ product, className, variant = 'default' }: Product
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coffee-dark/10 to-coffee-dark/5">
-              <span className="text-4xl">{product.category.icon || '🌿'}</span>
+              <span className="text-4xl">{product.category?.icon || '🌿'}</span>
             </div>
           )}
 
@@ -77,7 +76,7 @@ export function ProductCard({ product, className, variant = 'default' }: Product
           <div className="flex items-center gap-1 mb-1.5">
             <MapPin size={12} className="text-terracotta" />
             <span className="text-[11px] font-medium text-terracotta">
-              {product.farmer.location}
+              {product.farmer?.location}
             </span>
           </div>
 
@@ -86,23 +85,16 @@ export function ProductCard({ product, className, variant = 'default' }: Product
             {product.name}
           </h3>
 
-          {/* Flavor Notes */}
-          {flavorNotes.length > 0 && variant !== 'compact' && (
-            <div className="flex flex-wrap gap-1 mb-3">
-              {flavorNotes.slice(0, 3).map((note) => (
-                <FlavorTag key={note} label={note} />
-              ))}
-              {flavorNotes.length > 3 && (
-                <span className="text-[10px] text-coffee-text/40 self-center">
-                  +{flavorNotes.length - 3}
-                </span>
-              )}
-            </div>
+          {/* Description as flavor hint */}
+          {variant !== 'compact' && product.description && (
+            <p className="text-xs text-coffee-text/55 leading-relaxed line-clamp-2 mb-2">
+              {product.description}
+            </p>
           )}
 
           {/* Farmer */}
           <p className="text-xs text-coffee-text/60 mb-2">
-            by <span className="font-medium text-coffee-text/80">{product.farmer.user.name}</span>
+            by <span className="font-medium text-coffee-text/80">{product.farmer?.user?.name}</span>
           </p>
 
           {/* Availability */}

@@ -103,8 +103,9 @@ export class ProductService {
       },
     });
 
-    if (!product) throw new NotFoundError('Product not found');
-    return product;
+    if (product) return product;
+
+    throw new NotFoundError('Product not found');
   }
 
   async update(id: string, userId: string, input: UpdateProductInput) {

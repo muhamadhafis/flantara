@@ -1,13 +1,75 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Bookmark, ShoppingBag, Sparkles, CreditCard, ArrowRight, MapPin, ExternalLink } from 'lucide-react';
-import { mockProducts, mockTransactions } from '@/lib/mock/data';
+import { productsApi, transactionsApi, usersApi } from '@/lib/api';
 import { ProductCard } from '@/components/product/ProductCard';
+import type { Product, Transaction, User } from '@/types';
 
 export default function BuyerDashboardPage() {
-  const savedIngredients = mockProducts.slice(0, 2);
+  const [savedIngredients, setSavedIngredients] = useState<Product[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    async function loadDashboard() {
+      setLoading(true);
+      const userRes = await usersApi.getMe();
+      if (!userRes.success || !userRes.data) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+
+      setUser(userRes.data);
+      const [recommendRes, transactionsRes] = await Promise.all([
+        productsApi.getRecommendations(4),
+        transactionsApi.getAll({ limit: 5 }),
+      ]);
+
+      if (recommendRes.success && recommendRes.data) {
+        setSavedIngredients(recommendRes.data.slice(0, 3));
+      }
+      if (transactionsRes.success && transactionsRes.data) {
+        setTransactions(transactionsRes.data);
+      }
+      setLoading(false);
+    }
+
+    loadDashboard();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-4">
+          <div className="h-8 w-48 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8 md:mb-10">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-24 rounded-2xl bg-coffee-dark/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !user) {
+    return (
+      <div className="editorial-container py-20 text-center">
+        <span className="text-4xl mb-4 block">🔒</span>
+        <h1 className="font-serif text-2xl text-coffee-dark mb-2">Buyer dashboard unavailable</h1>
+        <p className="text-sm text-coffee-text/60 mb-4">Please login to view your buyer dashboard.</p>
+        <Link href="/auth/login" className="text-sm font-medium text-terracotta hover:text-cta-primary transition-colors">
+          ← Go to Login
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="editorial-container py-8 md:py-12">
@@ -21,7 +83,7 @@ export default function BuyerDashboardPage() {
             Culinary Dashboard
           </h1>
           <p className="text-sm text-coffee-text/60">
-            Welcome back, Chef Dian Pratama
+            Welcome back, {user.name}
           </p>
         </div>
         <div className="flex gap-2">
@@ -80,45 +142,57 @@ export default function BuyerDashboardPage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockProducts.slice(0, 3).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {savedIngredients.length > 0 ? (
+            savedIngredients.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12 rounded-2xl bg-cream-surface border border-border-subtle">
+              <p className="text-sm text-coffee-text/60">No recommendations available yet.</p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Saved & Activity Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-        {/* Saved Spotlights & Products */}
+        {/* Saved Komoditas & Products */}
         <div id="saved" className="bg-cream-surface rounded-2xl border border-border-subtle p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="font-serif text-lg font-bold text-coffee-dark flex items-center gap-2">
               <Bookmark size={18} className="text-terracotta" />
-              Saved Ingredients & Spotlights
+              Saved Ingredients & Komoditas
             </h2>
             <span className="text-xs text-coffee-text/40">{savedIngredients.length} saved</span>
           </div>
 
           <div className="space-y-4">
-            {savedIngredients.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between p-3 rounded-xl bg-cream-base border border-border-subtle"
-              >
-                <div>
-                  <h3 className="font-serif text-sm font-semibold text-coffee-dark">{item.name}</h3>
-                  <div className="flex items-center gap-1 text-[11px] text-coffee-text/50">
-                    <MapPin size={10} />
-                    <span>{item.farmer.location} • by {item.farmer.user.name}</span>
-                  </div>
-                </div>
-                <Link
-                  href={`/products/${item.slug || item.id}`}
-                  className="px-3 py-1.5 rounded-lg bg-terracotta/10 text-terracotta text-xs font-medium hover:bg-terracotta/20 transition-colors"
+            {savedIngredients.length > 0 ? (
+              savedIngredients.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between p-3 rounded-xl bg-cream-base border border-border-subtle"
                 >
-                  View
-                </Link>
+                  <div>
+                    <h3 className="font-serif text-sm font-semibold text-coffee-dark">{item.name}</h3>
+                    <div className="flex items-center gap-1 text-[11px] text-coffee-text/50">
+                      <MapPin size={10} />
+                      <span>{item.farmer.location} • by {item.farmer.user.name}</span>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/products/${item.slug || item.id}`}
+                    className="px-3 py-1.5 rounded-lg bg-terracotta/10 text-terracotta text-xs font-medium hover:bg-terracotta/20 transition-colors"
+                  >
+                    View
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-12 rounded-2xl bg-cream-surface border border-border-subtle">
+                <p className="text-sm text-coffee-text/60">No saved ingredients yet.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -129,42 +203,48 @@ export default function BuyerDashboardPage() {
               <ShoppingBag size={18} className="text-terracotta" />
               Recent Transactions & Orders
             </h2>
-            <span className="text-xs text-coffee-text/40">{mockTransactions.length} orders</span>
+            <span className="text-xs text-coffee-text/40">{transactions.length} orders</span>
           </div>
 
           <div className="space-y-4">
-            {mockTransactions.map((tx) => (
-              <div
-                key={tx.id}
-                className="p-3 rounded-xl bg-cream-base border border-border-subtle flex items-center justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-coffee-dark">{tx.id}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 font-medium uppercase">
-                      {tx.status}
-                    </span>
+            {transactions.length > 0 ? (
+              transactions.map((tx) => (
+                <div
+                  key={tx.id}
+                  className="p-3 rounded-xl bg-cream-base border border-border-subtle flex items-center justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-mono text-xs font-bold text-coffee-dark">{tx.id}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 font-medium uppercase">
+                        {tx.status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-coffee-text/70">
+                      {tx.product?.name || 'Unknown product'} • {tx.quantity} kg
+                    </p>
+                    <p className="text-[10px] text-coffee-text/40">
+                      Ordered on {new Date(tx.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
-                  <p className="text-xs text-coffee-text/70">
-                    {tx.product?.name || 'Sulawesi Single-Origin Cacao'} • {tx.quantity} kg
-                  </p>
-                  <p className="text-[10px] text-coffee-text/40">
-                    Ordered on {new Date(tx.createdAt).toLocaleDateString()}
-                  </p>
+                  <div className="text-right">
+                    <p className="text-xs font-bold text-coffee-dark">
+                      Rp {Number(tx.totalPrice).toLocaleString()}
+                    </p>
+                    <Link
+                      href={`/checkout/${tx.id}`}
+                      className="text-[11px] text-terracotta hover:underline inline-flex items-center gap-0.5 mt-1"
+                    >
+                      Details <ExternalLink size={10} />
+                    </Link>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs font-bold text-coffee-dark">
-                    Rp {Number(tx.totalPrice).toLocaleString()}
-                  </p>
-                  <Link
-                    href={`/checkout/${tx.id}`}
-                    className="text-[11px] text-terracotta hover:underline inline-flex items-center gap-0.5 mt-1"
-                  >
-                    Details <ExternalLink size={10} />
-                  </Link>
-                </div>
+              ))
+            ) : (
+              <div className="text-center py-12 rounded-2xl bg-cream-surface border border-border-subtle">
+                <p className="text-sm text-coffee-text/60">No recent transactions yet.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>

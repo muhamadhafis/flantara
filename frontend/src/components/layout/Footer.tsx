@@ -4,21 +4,22 @@ import { BotanicalDivider } from '@/components/brand/BotanicalDivider';
 
 const footerLinks = {
   platform: [
-    { label: 'Explore Ingredients', href: '/explore' },
+    { label: 'Sourcing Catalog', href: '/explore' },
     { label: 'AI Matcher', href: '/matcher' },
-    { label: 'Spotlights', href: '/spotlights' },
-    { label: 'Meet Farmers', href: '/farmers' },
+    { label: 'Story Generator', href: '/farmer/story' },
+    { label: 'Export Readiness', href: '/farmer/export-readiness' },
+    { label: 'Trending Farmers', href: '/trending-farmers' },
+  ],
+  portals: [
+    { label: 'Farmer Dashboard', href: '/farmer/dashboard' },
+    { label: 'Buyer Dashboard', href: '/buyer/dashboard' },
+    { label: 'Login / Sign In', href: '/auth/login' },
+    { label: 'Create Account', href: '/auth/register' },
   ],
   company: [
     { label: 'About Flantara', href: '/about' },
-    { label: 'Trust & Verification', href: '/about#trust' },
-    { label: 'For Farmers', href: '/auth/register' },
-    { label: 'For Buyers', href: '/auth/register' },
-  ],
-  resources: [
+    { label: 'Trust Framework', href: '/about#trust' },
     { label: 'Export Guide', href: '/about#export' },
-    { label: 'Sensory Profiles', href: '/about#sensory' },
-    { label: 'API Documentation', href: '#' },
     { label: 'Contact Us', href: '/about#contact' },
   ],
 };
@@ -50,10 +51,29 @@ export function Footer() {
           {/* Platform Links */}
           <div>
             <h4 className="font-sans text-sm font-semibold text-cream-base mb-4 tracking-wider uppercase">
-              Platform
+              Platform & Features
             </h4>
             <ul className="space-y-3">
               {footerLinks.platform.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-cream-base/60 hover:text-gold transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Portals Links */}
+          <div>
+            <h4 className="font-sans text-sm font-semibold text-cream-base mb-4 tracking-wider uppercase">
+              Portals
+            </h4>
+            <ul className="space-y-3">
+              {footerLinks.portals.map((link) => (
                 <li key={link.href + link.label}>
                   <Link
                     href={link.href}
@@ -73,25 +93,6 @@ export function Footer() {
             </h4>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
-                <li key={link.href + link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-cream-base/60 hover:text-gold transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Resources Links */}
-          <div>
-            <h4 className="font-sans text-sm font-semibold text-cream-base mb-4 tracking-wider uppercase">
-              Resources
-            </h4>
-            <ul className="space-y-3">
-              {footerLinks.resources.map((link) => (
                 <li key={link.href + link.label}>
                   <Link
                     href={link.href}

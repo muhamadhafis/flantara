@@ -6,6 +6,7 @@ import { BottomTabBar } from '@/components/layout/BottomTabBar';
 import { Footer } from '@/components/layout/Footer';
 import { ChatbotPopup } from '@/components/ai/ChatbotPopup';
 import { LocaleProvider } from '@/components/LocaleProvider';
+import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -95,6 +96,15 @@ export default function RootLayout({
 
           {/* AI Chatbot Popup — visible on all pages */}
           <ChatbotPopup />
+
+          {/* Toast Notifications */}
+          <Toaster 
+            position="top-right"
+            toastOptions={{
+              className: 'font-inter text-sm shadow-card border border-border-subtle rounded-xl',
+              duration: 4000,
+            }}
+          />
         </LocaleProvider>
       </body>
     </html>

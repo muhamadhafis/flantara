@@ -418,7 +418,8 @@ const swaggerDocument = {
     '/api/transactions/{id}/status': {
       put: {
         tags: ['Transactions'],
-        summary: 'Update transaction status (PETANI seller only)',
+        summary: 'Update transaction status (PETANI seller and PEMBELI)',
+        description: 'PETANI can update to any valid status. PEMBELI can only CANCEL (if PENDING) or COMPLETE (if SHIPPED).',
         parameters: [
           { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
         ],

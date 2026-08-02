@@ -1,14 +1,59 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Circle, Globe2, FileCheck, ShieldCheck } from 'lucide-react';
-import { mockExportReadiness } from '@/lib/mock/data';
+import { usersApi } from '@/lib/api';
+import type { ExportRequirement, User } from '@/types';
+
+const defaultRequirements: ExportRequirement[] = [
+  {
+    id: 'quality-audit',
+    label: 'Quality and traceability audit',
+    description: 'Ensure harvest sourcing, fermentation, and drying processes are documented and verifiable.',
+    completed: false,
+    action: 'Upload documents',
+  },
+  {
+    id: 'packaging-standards',
+    label: 'Export-grade packaging review',
+    description: 'Confirm packaging materials, labeling, and temperature control meet destination requirements.',
+    completed: false,
+    action: 'Review checklist',
+  },
+  {
+    id: 'phytosanitary',
+    label: 'Phytosanitary compliance',
+    description: 'Verify plant health certifications required by destination authorities.',
+    completed: false,
+  },
+  {
+    id: 'documentation',
+    label: 'Export paperwork readiness',
+    description: 'Prepare commercial invoice, packing list, and certificate of origin.',
+    completed: false,
+    action: 'Prepare docs',
+  },
+];
 
 export default function ExportReadinessPage() {
   const [selectedCountry, setSelectedCountry] = useState('Singapore');
-  const [requirements, setRequirements] = useState(mockExportReadiness.requirements);
+  const [requirements, setRequirements] = useState<ExportRequirement[]>(defaultRequirements);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadUser() {
+      const response = await usersApi.getMe();
+      if (response.success && response.data) {
+        setUser(response.data);
+      }
+      setLoading(false);
+    }
+
+    loadUser();
+  }, []);
 
   const toggleCheck = (id: string) => {
     setRequirements((prev) =>
@@ -18,6 +63,34 @@ export default function ExportReadinessPage() {
 
   const completedCount = requirements.filter((r) => r.completed).length;
   const percentage = Math.round((completedCount / requirements.length) * 100);
+
+  if (loading) {
+    return (
+      <div className="editorial-container py-20">
+        <div className="space-y-4">
+          <div className="h-8 w-64 rounded-lg bg-coffee-dark/5 animate-pulse" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, idx) => (
+              <div key={idx} className="h-40 rounded-2xl bg-coffee-dark/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user?.farmer) {
+    return (
+      <div className="editorial-container py-20 text-center">
+        <span className="text-4xl mb-4 block">🔒</span>
+        <h1 className="font-serif text-2xl text-coffee-dark mb-2">Export readiness unavailable</h1>
+        <p className="text-sm text-coffee-text/60 mb-4">Please login with your farmer account to access export readiness tools.</p>
+        <Link href="/auth/login" className="text-sm font-medium text-terracotta hover:text-cta-primary transition-colors">
+          ← Go to Login
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="editorial-container py-8 md:py-12">
@@ -42,7 +115,7 @@ export default function ExportReadinessPage() {
           Prepare Your Commodities for Global Export
         </h1>
         <p className="text-sm text-coffee-text/60">
-          Check regulatory, packaging, and quality requirements for international markets.
+          Check regulatory, packaging, and quality requirements for international markets from your farm profile.
         </p>
       </div>
 

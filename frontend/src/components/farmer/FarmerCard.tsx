@@ -7,7 +7,7 @@ import { MapPin, Star, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Farmer } from '@/types';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
-import { getFarmerTrustTier } from '@/lib/mock/data';
+import { getFarmerTrustTier } from '@/lib/utils/trustTier';
 import { cn } from '@/lib/utils';
 
 interface FarmerCardProps {
@@ -24,76 +24,65 @@ export function FarmerCard({ farmer, className }: FarmerCardProps) {
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2, ease: 'easeOut' as const }}
       className={cn(
-        'group bg-cream-surface rounded-lg border border-border-subtle overflow-hidden hover:shadow-card transition-shadow',
+        'group bg-cream-surface rounded-3xl border border-border-subtle overflow-hidden hover:shadow-card transition-shadow',
         className
       )}
     >
       <Link href={`/farmers/${farmer.id}`} className="block">
-        <div className="flex flex-col sm:flex-row">
-          {/* Portrait */}
-          <div className="relative w-full sm:w-40 h-40 sm:h-auto bg-coffee-dark/5 flex-shrink-0 overflow-hidden">
-            {farmer.user.avatar && !imgError ? (
-              <Image
-                src={farmer.user.avatar}
-                alt={`${farmer.user.name} — ${farmer.farmName}`}
-                fill
-                onError={() => setImgError(true)}
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                sizes="(max-width: 640px) 100vw, 160px"
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coffee-dark/10 to-coffee-dark/5">
-                <span className="text-4xl">👨‍🌾</span>
-              </div>
-            )}
+        {/* Portrait */}
+        <div className="relative h-56 bg-coffee-dark/5 overflow-hidden">
+          {farmer.user.avatar && !imgError ? (
+            <Image
+              src={farmer.user.avatar}
+              alt={`${farmer.user.name} — ${farmer.farmName}`}
+              fill
+              onError={() => setImgError(true)}
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, 320px"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coffee-dark/10 to-coffee-dark/5">
+              <span className="text-5xl">👨‍🌾</span>
+            </div>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-6">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-terracotta mb-2">Certified</p>
+              <h3 className="font-serif text-xl font-semibold text-coffee-dark leading-tight">{farmer.user.name}</h3>
+              <p className="text-sm font-medium text-coffee-text/70 mt-1">{farmer.farmName}</p>
+            </div>
+            <TrustBadge tier={trustTier} size="sm" />
           </div>
 
-          {/* Content */}
-          <div className="flex-1 p-5">
-            {/* Trust Badge */}
-            <div className="mb-2">
-              <TrustBadge tier={trustTier} size="sm" />
-            </div>
+          <div className="flex items-center gap-2 text-xs text-coffee-text/60 mb-4">
+            <MapPin size={12} />
+            <span>{farmer.location}</span>
+          </div>
 
-            {/* Farmer Name & Farm */}
-            <h3 className="font-serif text-lg font-semibold text-coffee-dark mb-0.5 group-hover:text-terracotta transition-colors">
-              {farmer.user.name}
-            </h3>
-            <p className="text-xs font-medium text-terracotta/80 mb-1">
-              {farmer.farmName}
+          {farmer.bio && (
+            <p className="text-sm text-coffee-text/70 leading-relaxed line-clamp-3 mb-5 italic">
+              &ldquo;{farmer.bio}&rdquo;
             </p>
+          )}
 
-            {/* Location */}
-            <div className="flex items-center gap-1 mb-3">
-              <MapPin size={12} className="text-coffee-text/40" />
-              <span className="text-xs text-coffee-text/60">{farmer.location}</span>
-            </div>
-
-            {/* Bio snippet */}
-            {farmer.bio && (
-              <p className="text-sm text-coffee-text/70 leading-relaxed line-clamp-2 mb-3 italic">
-                &ldquo;{farmer.bio.substring(0, 120)}...&rdquo;
-              </p>
-            )}
-
-            {/* Stats & CTA */}
-            <div className="flex items-center justify-between pt-3 border-t border-border-subtle">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1">
-                  <Star size={12} className="text-gold fill-gold" />
-                  <span className="text-xs font-medium text-coffee-text">{farmer.rating}</span>
-                </div>
-                {farmer._count && (
-                  <span className="text-xs text-coffee-text/50">
-                    {farmer._count.products} products
-                  </span>
-                )}
+          <div className="flex items-center justify-between gap-4 pt-4 border-t border-border-subtle">
+            <div className="flex items-center gap-3 text-sm text-coffee-dark">
+              <div className="inline-flex items-center gap-1 rounded-full bg-terracotta/10 px-3 py-1">
+                <Star size={12} className="text-gold" />
+                <span className="font-semibold">{farmer.rating ?? '–'}</span>
               </div>
-              <span className="text-xs font-medium text-terracotta flex items-center gap-1 group-hover:gap-2 transition-all">
-                Meet the Farmer
-                <ArrowRight size={14} />
+              <span className="text-xs text-coffee-text/50">
+                {farmer._count?.products ?? 0} products
               </span>
             </div>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-terracotta group-hover:text-cta-primary transition-colors">
+              View Farmer
+              <ArrowRight size={14} />
+            </span>
           </div>
         </div>
       </Link>
