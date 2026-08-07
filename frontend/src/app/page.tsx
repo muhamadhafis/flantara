@@ -80,9 +80,9 @@ export default function HomePage() {
   return (
     <div className="space-y-4">
       {/* ── HERO SLIDER BANNER SECTION ───────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/40 via-white to-white py-4 lg:py-8">
-        <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] bg-gold/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute top-1/2 -right-32 w-[25rem] h-[25rem] bg-terracotta/5 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+      <section className="relative overflow-hidden bg-white sm:bg-gradient-to-b sm:from-amber-50/40 sm:via-white sm:to-white py-2 sm:py-4 lg:py-8">
+        <div className="hidden sm:block absolute -top-32 -left-32 w-[30rem] h-[30rem] bg-gold/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="hidden sm:block absolute top-1/2 -right-32 w-[25rem] h-[25rem] bg-terracotta/5 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="editorial-container relative z-10">
           <motion.div
@@ -117,8 +117,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      <BotanicalDivider />
 
       {/* ── CURATED SPOTLIGHTS CAROUSEL ──────────────────────────── */}
       {featuredProducts.length > 0 && <CuratedSpotlightsCarousel products={featuredProducts} />}

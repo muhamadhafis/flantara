@@ -123,51 +123,51 @@ export function HeroSlider() {
         <ChevronRight className="w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-6 md:h-6" />
       </button>
 
-      {/* ── BOTTOM CONTROL & PAGINATION BAR ───────────────────────────── */}
-      <div className="relative z-20 bg-coffee-dark/90 backdrop-blur-md border-t border-white/10 px-2.5 sm:px-6 py-1.5 sm:py-2.5 flex items-center justify-between gap-2">
+      {/* ── ANIMATED PROGRESS LINE INDICATOR (ALWAYS VISIBLE AT BOTTOM EDGE) ── */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 h-0.5 sm:h-1 bg-black/30 overflow-hidden pointer-events-none">
+        {!isPaused && (
+          <motion.div
+            key={current}
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: SLIDE_DURATION / 1000, ease: 'linear' }}
+            className="h-full bg-gold"
+          />
+        )}
+      </div>
+
+      {/* ── BOTTOM CONTROL & PAGINATION BAR (DESKTOP ONLY) ──────────── */}
+      <div className="hidden sm:flex relative z-20 bg-coffee-dark/90 backdrop-blur-md border-t border-white/10 px-4 sm:px-6 py-2 sm:py-2.5 items-center justify-between gap-4">
         {/* Play/Pause & Slide Counter */}
-        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <button
             onClick={() => setIsPaused(!isPaused)}
-            className="w-5 h-5 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-white/10 hover:bg-white/20 text-cream-base flex items-center justify-center transition-colors border border-white/15"
+            className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/10 hover:bg-white/20 text-cream-base flex items-center justify-center transition-colors border border-white/15"
             aria-label={isPaused ? 'Jalankan Slider' : 'Jeda Slider'}
           >
-            {isPaused ? <Play size={10} className="text-gold" /> : <Pause size={10} className="text-gold" />}
+            {isPaused ? <Play size={12} className="text-gold" /> : <Pause size={12} className="text-gold" />}
           </button>
-          <span className="text-[10px] sm:text-xs font-mono font-bold text-gold">
+          <span className="text-xs font-mono font-bold text-gold">
             0{current + 1}<span className="text-cream-base/40 font-normal">/0{slides.length}</span>
           </span>
         </div>
 
         {/* Slide Indicator Pills */}
-        <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto py-0.5 scrollbar-none max-w-full">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5 scrollbar-none max-w-full">
           {slides.map((slide, idx) => (
             <button
               key={slide.id}
               onClick={() => setCurrent(idx)}
-              className={`relative px-2 sm:px-3 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[9px] sm:text-xs font-medium transition-all flex items-center gap-1 whitespace-nowrap border ${
+              className={`relative px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap border ${
                 current === idx
                   ? 'bg-gold text-coffee-dark border-gold font-bold shadow-md scale-105'
                   : 'bg-white/5 text-cream-base/70 hover:bg-white/15 hover:text-white border-white/10'
               }`}
             >
-              <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${current === idx ? 'bg-coffee-dark' : 'bg-gold/60'}`} />
-              <span className="truncate max-w-[70px] sm:max-w-[170px]">{slide.title}</span>
+              <span className={`w-1.5 h-1.5 rounded-full ${current === idx ? 'bg-coffee-dark' : 'bg-gold/60'}`} />
+              <span className="truncate max-w-[170px]">{slide.title}</span>
             </button>
           ))}
-        </div>
-
-        {/* Animated Progress Line indicator for active slide */}
-        <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/10">
-          {!isPaused && (
-            <motion.div
-              key={current}
-              initial={{ width: '0%' }}
-              animate={{ width: '100%' }}
-              transition={{ duration: SLIDE_DURATION / 1000, ease: 'linear' }}
-              className="h-full bg-gold"
-            />
-          )}
         </div>
       </div>
     </div>
