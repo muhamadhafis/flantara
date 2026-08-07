@@ -343,7 +343,7 @@ export function ChatbotPopup() {
         )}
       </AnimatePresence>
 
-      {/* ── PREVIEW BUBBLE (shown when chat is closed) ───────── */}
+      {/* ── PREVIEW BUBBLE (Desktop only, hidden on mobile to avoid covering screen content) ───────── */}
       <AnimatePresence>
         {showPreview && !isOpen && (
           <motion.div
@@ -351,7 +351,7 @@ export function ChatbotPopup() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 8 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed z-50 bottom-[10.5rem] right-4 md:bottom-[5.5rem] md:right-6"
+            className="hidden sm:block fixed z-50 bottom-[5.5rem] right-6"
           >
             {/* Bubble card */}
             <div className="relative bg-white rounded-2xl shadow-xl border border-coffee-dark/10 px-4 py-3 w-64">
@@ -382,8 +382,6 @@ export function ChatbotPopup() {
                 width: 14,
                 height: 14,
                 bottom: -7,
-                /* Center of button: mobile right=16px + half 56px = 44px; desktop right=24px + 28px = 52px
-                   Use 28px from right as a good middle ground for both */
                 right: 22,
                 transform: 'rotate(45deg)',
               }}
@@ -397,11 +395,11 @@ export function ChatbotPopup() {
         onClick={isOpen ? handleClose : handleOpen}
         className={cn(
           'fixed z-50',
-          // On mobile: sits just above the bottom tab bar (80px) with 8px gap
-          'bottom-[5.5rem] right-4',
-          // On desktop: no bottom tab bar, use standard 24px from bottom
-          'md:bottom-6 md:right-6',
-          'w-14 h-14 rounded-full shadow-2xl flex items-center justify-center',
+          // On mobile: sits cleanly above bottom tab bar (80px)
+          'bottom-20 right-3',
+          // On desktop: standard bottom-right placement
+          'sm:bottom-6 sm:right-6',
+          'w-11 h-11 sm:w-14 sm:h-14 rounded-full shadow-2xl flex items-center justify-center',
           'transition-colors duration-300',
           isOpen
             ? 'bg-coffee-dark text-white'
@@ -420,7 +418,7 @@ export function ChatbotPopup() {
               exit={{ opacity: 0, rotate: 90 }}
               transition={{ duration: 0.15 }}
             >
-              <X size={22} />
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
             </motion.div>
           ) : (
             <motion.div
@@ -431,9 +429,9 @@ export function ChatbotPopup() {
               transition={{ duration: 0.15 }}
               className="relative"
             >
-              <MessageCircle size={24} />
+              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
               {/* Gold dot indicator */}
-              <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-gold border-2 border-white" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-gold border-2 border-white" />
             </motion.div>
           )}
         </AnimatePresence>

@@ -2,8 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Search, ArrowRight, Sparkles, MapPin, ShieldCheck, Globe, Leaf, Award, TrendingUp, Users } from 'lucide-react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  ArrowRight,
+  Sparkles,
+  MapPin,
+  ShieldCheck,
+  Globe,
+  Leaf,
+  Award,
+  TrendingUp,
+  Users,
+  Compass,
+  CheckCircle2,
+  ChevronRight,
+  Flame,
+} from 'lucide-react';
 import { ProductCard } from '@/components/product/ProductCard';
 import { FarmerCard } from '@/components/farmer/FarmerCard';
 import { MatchScore } from '@/components/ai/MatchScore';
@@ -12,6 +28,7 @@ import { BotanicalDivider } from '@/components/brand/BotanicalDivider';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
 import { TrustFrameworkSection } from '@/components/brand/TrustFrameworkSection';
 import { HeroSlider } from '@/components/brand/HeroSlider';
+import { CuratedSpotlightsCarousel } from '@/components/brand/CuratedSpotlightsCarousel';
 import { FAQSection } from '@/components/brand/FAQSection';
 import { productsApi } from '@/lib/api';
 import { TrustTier } from '@/types';
@@ -19,29 +36,27 @@ import type { Product, Farmer } from '@/types';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
   transition: { duration: 0.6, ease: 'easeOut' as const },
-};
-
-const stagger = {
-  animate: { transition: { staggerChildren: 0.1 } },
 };
 
 export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [trendingProducts, setTrendingProducts] = useState<Product[]>([]);
   const [trendingFarmers, setTrendingFarmers] = useState<Farmer[]>([]);
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       const [productsRes, trendsRes, farmersRes] = await Promise.all([
-        productsApi.getAll({ limit: 4, sortBy: 'createdAt', sortOrder: 'desc' }),
+        productsApi.getAll({ limit: 8, sortBy: 'createdAt', sortOrder: 'desc' }),
         productsApi.getTrends('week'),
         productsApi.getTrendingFarmers(3),
       ]);
-      if (productsRes.success && productsRes.data) setFeaturedProducts(productsRes.data.slice(0, 4));
-      if (trendsRes.success && trendsRes.data) setTrendingProducts(trendsRes.data.slice(0, 4));
+      if (productsRes.success && productsRes.data) setFeaturedProducts(productsRes.data);
+      if (trendsRes.success && trendsRes.data) setTrendingProducts(trendsRes.data);
       if (farmersRes.success && farmersRes.data) setTrendingFarmers(
         farmersRes.data
           .slice()
@@ -53,169 +68,193 @@ export default function HomePage() {
     load();
   }, []);
 
+  const filteredTrendingProducts = trendingProducts.filter((product) => {
+    if (activeCategoryFilter === 'all') return true;
+    if (activeCategoryFilter === 'cacao') return product.category?.slug?.includes('kakao') || product.name.toLowerCase().includes('cacao');
+    if (activeCategoryFilter === 'vanilla') return product.category?.slug?.includes('vanilla') || product.name.toLowerCase().includes('vanilla');
+    if (activeCategoryFilter === 'coffee') return product.category?.slug?.includes('kopi') || product.name.toLowerCase().includes('coffee') || product.name.toLowerCase().includes('arabica');
+    if (activeCategoryFilter === 'spices') return product.category?.slug?.includes('manis') || product.name.toLowerCase().includes('cinnamon') || product.name.toLowerCase().includes('spice');
+    return true;
+  });
+
   return (
-    <div>
-      {/* ── HERO SECTION ─────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/40 via-white to-white py-8 lg:py-16">
+    <div className="space-y-4">
+      {/* ── HERO SLIDER BANNER SECTION ───────────────────────────── */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/40 via-white to-white py-4 lg:py-8">
         <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] bg-gold/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
         <div className="absolute top-1/2 -right-32 w-[25rem] h-[25rem] bg-terracotta/5 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="editorial-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <motion.div initial={{ opacity: 0, x: -25 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} className="lg:col-span-7">
-              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-coffee-dark leading-[1.12] mb-4 text-balance">
-                Bring the soul of <span className="italic font-normal text-terracotta">Nusantara</span>{' '}to the world&apos;s finest kitchens.
-              </h1>
-              <p className="text-sm md:text-lg text-coffee-text/80 leading-relaxed mb-6 max-w-xl font-normal">
-                Direct farm-to-table sourcing connecting global chefs, boutique hoteliers, and luxury bars with certified Indonesian cacao, vanilla, and micro-lot coffee.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 mb-6">
-                <Link href="/matcher" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-cta-primary text-cream-base font-semibold text-sm hover:bg-cta-primary-hover transition-all shadow-md hover:shadow-lg">
-                  <Sparkles size={16} />Find Your Ingredient
-                </Link>
-                <Link href="/farmers" className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border-2 border-coffee-dark/20 bg-white text-coffee-dark font-semibold text-sm hover:border-terracotta hover:text-terracotta transition-colors shadow-sm">
-                  Meet Farmers<ArrowRight size={16} />
-                </Link>
-              </div>
-              <div className="relative max-w-xl hidden sm:block">
-                <div className="relative flex items-center shadow-lg rounded-2xl bg-white border-2 border-coffee-dark/15 focus-within:border-terracotta transition-all">
-                  <Search size={20} className="absolute left-4 text-terracotta" />
-                  <input type="text" placeholder="Describe the flavor or dish you're creating..." className="w-full pl-12 pr-36 py-4 rounded-2xl bg-transparent text-coffee-dark placeholder:text-coffee-text/45 focus:outline-none text-sm font-medium" aria-label="Search for ingredients" />
-                  <Link href="/matcher" className="absolute right-2 px-5 py-2.5 rounded-xl bg-cta-primary text-cream-base text-xs font-bold uppercase tracking-wider hover:bg-cta-primary-hover transition-colors shadow-sm inline-flex items-center gap-1.5">
-                    <Sparkles size={14} />AI Match
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="w-full"
+          >
+            <HeroSlider />
+          </motion.div>
+        </div>
+      </section>
 
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }} className="lg:col-span-5 relative flex items-center w-full">
-              <HeroSlider />
-            </motion.div>
-          </div>
-
-          <div className="mt-10 pt-6 border-t border-coffee-dark/10 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            {[
-              { icon: Leaf, label: '100% Traceable', desc: 'Single-origin farms' },
-              { icon: ShieldCheck, label: 'Verified Farmers', desc: 'Platform audited' },
-              { icon: Globe, label: 'Export Ready', desc: 'EU & US compliance' },
-              { icon: Award, label: 'AI Matching', desc: 'Sensory analytics' },
-            ].map((proof) => (
-              <div key={proof.label} className="flex items-center gap-2.5 p-2">
-                <div className="w-8 h-8 rounded-xl bg-terracotta/10 flex items-center justify-center flex-shrink-0">
-                  <proof.icon size={16} className="text-terracotta" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-coffee-dark leading-tight">{proof.label}</p>
-                  <p className="text-[10px] text-coffee-text/60 mt-0.5">{proof.desc}</p>
-                </div>
+      {/* ── KEY IMPACT METRICS BAR (Hidden on mobile view per user request) ──── */}
+      <section className="hidden sm:block editorial-container py-2 sm:py-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-coffee-dark text-cream-base shadow-xl border border-gold/30">
+          {[
+            { icon: Leaf, title: '100% Traceable', desc: 'Direct farm-to-table origin' },
+            { icon: ShieldCheck, title: 'Audited Farmers', desc: 'Verified identity & licenses' },
+            { icon: Globe, title: 'Global Export Ready', desc: 'EU & US compliance standards' },
+            { icon: Sparkles, title: '94.8% AI Match', desc: 'Sensory profile algorithm' },
+          ].map((stat, idx) => (
+            <div key={idx} className="flex items-center sm:items-start gap-3 p-2 rounded-xl bg-white/5 sm:bg-transparent border border-white/10 sm:border-none">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gold/15 text-gold flex items-center justify-center flex-shrink-0 border border-gold/30">
+                <stat.icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-            ))}
-          </div>
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">{stat.title}</h4>
+                <p className="text-[11px] text-cream-base/70 mt-0.5">{stat.desc}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       <BotanicalDivider />
 
-      <section className="editorial-container py-12 md:py-16">
-        <motion.div {...fadeInUp} viewport={{ once: true }} whileInView="animate" initial="initial">
-          <p className="text-sm font-medium text-terracotta tracking-widest uppercase mb-2">Trending Products</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-coffee-dark mb-4">The ingredients in highest demand.</h2>
-          <p className="text-base text-coffee-text/70 max-w-3xl">Explore the top products buyers are selecting today, with featured listings and live demand signals.</p>
-        </motion.div>
+      {/* ── CURATED SPOTLIGHTS CAROUSEL ──────────────────────────── */}
+      {featuredProducts.length > 0 && <CuratedSpotlightsCarousel products={featuredProducts} />}
+
+      <BotanicalDivider variant="short" />
+
+      {/* ── TRENDING PRODUCTS WITH CATEGORY FILTERS ───────────────── */}
+      <section className="editorial-container py-8 sm:py-12 md:py-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+          <motion.div {...fadeInUp}>
+            <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-terracotta tracking-widest uppercase mb-1.5 sm:mb-2">
+              <Flame size={14} className="text-terracotta" /> Market Demands
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-bold text-coffee-dark">
+              Ingredients in Highest Demand
+            </h2>
+          </motion.div>
+
+          {/* Category Filter Chips */}
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {[
+              { id: 'all', label: 'All Top Picks' },
+              { id: 'cacao', label: '🍫 Cacao' },
+              { id: 'vanilla', label: '🌿 Vanilla' },
+              { id: 'coffee', label: '☕ Coffee' },
+              { id: 'spices', label: '🪵 Spices' },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategoryFilter(cat.id)}
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap border ${
+                  activeCategoryFilter === cat.id
+                    ? 'bg-terracotta text-white border-terracotta shadow-md'
+                    : 'bg-cream-surface text-coffee-text hover:bg-white border-border-subtle'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mt-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="h-72 rounded-3xl bg-coffee-dark/5 animate-pulse" />
             ))}
           </div>
-        ) : trendingProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mt-8">
-            {trendingProducts.slice(0, 4).map((product) => (
+        ) : filteredTrendingProducts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+            {filteredTrendingProducts.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} variant="compact" className="h-full" />
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-coffee-dark/10 bg-white/80 p-8 mt-8 text-center text-sm text-coffee-text/70">
-            No trending products available yet. Check back soon.
+          <div className="rounded-3xl border border-dashed border-coffee-dark/15 bg-white/80 p-8 sm:p-10 text-center text-xs sm:text-sm text-coffee-text/70">
+            No items match this category filter right now.
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="rounded-3xl bg-terracotta/10 px-4 py-3 text-sm font-semibold text-coffee-dark">
-            Top 3 trending now
+        <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="rounded-3xl bg-terracotta/10 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold text-coffee-dark flex items-center gap-2">
+            <CheckCircle2 size={16} className="text-terracotta" /> Live demand signals updated weekly
           </div>
-          <Link href="/trending-products" className="inline-flex items-center gap-2 text-sm font-semibold text-terracotta hover:text-cta-primary transition-colors">
-            Explore trending products<ArrowRight size={16} />
+          <Link href="/explore" className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-terracotta hover:text-cta-primary transition-colors">
+            Explore All Ingredients <ArrowRight size={16} />
           </Link>
         </div>
       </section>
 
       <BotanicalDivider variant="short" />
 
-      <section className="editorial-container py-12 md:py-16">
-        <motion.div {...fadeInUp} viewport={{ once: true }} whileInView="animate" initial="initial">
-          <p className="text-sm font-medium text-terracotta tracking-widest uppercase mb-2">Trending Farmers</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-coffee-dark mb-4">The growers shaping the market.</h2>
-          <p className="text-base text-coffee-text/70 max-w-3xl">Meet the most popular farmers right now, with trusted profiles and top-rated harvests.</p>
+      {/* ── TRENDING FARMERS SECTION ────────────────────────────── */}
+      <section className="editorial-container py-8 sm:py-12 md:py-16">
+        <motion.div {...fadeInUp} className="mb-6 sm:mb-8">
+          <p className="text-[11px] sm:text-xs font-bold text-terracotta tracking-widest uppercase mb-1.5 sm:mb-2">Verified Producers</p>
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-bold text-coffee-dark mb-2 sm:mb-3">Meet the Artisanal Growers</h2>
+          <p className="text-xs sm:text-base text-coffee-text/70 max-w-3xl">Direct trade relationships ensuring fair compensation and sustainable agriculture across Nusantara.</p>
         </motion.div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="h-80 rounded-3xl bg-coffee-dark/5 animate-pulse" />
             ))}
           </div>
         ) : trendingFarmers.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             {trendingFarmers.map((farmer) => (
-              <FarmerCard key={farmer.id} farmer={farmer} className="h-full min-h-[28rem]" />
+              <FarmerCard key={farmer.id} farmer={farmer} className="h-full min-h-[26rem] sm:min-h-[28rem]" />
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-coffee-dark/10 bg-white/80 p-8 mt-8 text-center text-sm text-coffee-text/70">
-            No trending farmers found yet. Come back for new arrivals.
+          <div className="rounded-3xl border border-dashed border-coffee-dark/10 bg-white/80 p-8 text-center text-xs sm:text-sm text-coffee-text/70">
+            No trending farmers found yet.
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="rounded-3xl bg-terracotta/10 px-4 py-3 text-sm font-semibold text-coffee-dark">
-            Verified market picks
+        <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="rounded-3xl bg-terracotta/10 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold text-coffee-dark">
+            Verified Indonesian cooperatives & independent farmers
           </div>
-          <Link href="/trending-farmers" className="inline-flex items-center gap-2 text-sm font-semibold text-terracotta hover:text-cta-primary transition-colors">
-            Explore trending farmers<ArrowRight size={16} />
+          <Link href="/farmers" className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-terracotta hover:text-cta-primary transition-colors">
+            Meet All Farmers <ArrowRight size={16} />
           </Link>
         </div>
       </section>
 
-      {/* ── AI MATCHER SECTION ────────────────────────────────── */}
-      <section className="bg-coffee-dark text-cream-base py-14 md:py-24">
-        <div className="editorial-container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      {/* ── AI SOURCING MATCHER SHOWCASE SECTION ────────────────── */}
+      <section className="bg-coffee-dark text-cream-base py-10 sm:py-14 md:py-24 relative overflow-hidden">
+        <div className="editorial-container relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cream-base/20 mb-5 bg-white/10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-cream-base/20 mb-4 sm:mb-5 bg-white/10">
                 <Sparkles size={14} className="text-gold" />
-                <span className="text-xs font-semibold text-cream-base tracking-wider uppercase">AI-Powered Sourcing</span>
+                <span className="text-[10px] sm:text-xs font-semibold text-cream-base tracking-wider uppercase">AI Sensory Sourcing</span>
               </div>
-              <h2 className="font-serif text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
-                <span className="text-white">Your recipe.</span>{' '}<span className="text-gold">Matched to its origin.</span>
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-3 sm:mb-4 leading-tight">
+                <span className="text-white">Your recipe vision.</span>{' '}<span className="text-gold">Matched to single-origin terroir.</span>
               </h2>
-              <p className="text-sm md:text-lg text-cream-base/80 leading-relaxed mb-7 max-w-lg">
-                Describe your dish, menu, or flavor vision. Our AI analyzes sensory profiles from across Indonesia&apos;s spice islands to find the perfect single-origin match.
+              <p className="text-xs sm:text-base md:text-lg text-cream-base/80 leading-relaxed mb-6 sm:mb-7 max-w-lg">
+                Describe your culinary dish, pastry menu, or roast profile. Our AI sensory engine matches flavor notes with verified Indonesian farms in seconds.
               </p>
-              <Link href="/matcher" className="inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-gold text-coffee-dark font-bold text-sm hover:bg-gold/90 transition-all shadow-lg">
-                <Sparkles size={18} />Try AI Matcher
+              <Link href="/matcher" className="inline-flex items-center gap-2 px-5 py-3 sm:px-7 sm:py-4 rounded-xl bg-gold text-coffee-dark font-bold text-xs sm:text-sm hover:bg-gold/90 transition-all shadow-lg hover:scale-105">
+                <Sparkles size={16} /> Launch AI Matcher Tool
               </Link>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.2 }} className="bg-white rounded-3xl p-5 md:p-8 shadow-2xl border border-gold/30 text-coffee-dark">
+            <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.2 }} className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-gold/30 text-coffee-dark">
               <div className="mb-5">
-                <p className="text-xs text-coffee-text/60 mb-2 uppercase tracking-wider font-bold">Your Recipe Input</p>
+                <p className="text-xs text-coffee-text/60 mb-2 uppercase tracking-wider font-bold">Sample Sensory Input</p>
                 <div className="bg-cream-surface rounded-xl p-4 border border-border-subtle">
                   <p className="text-sm text-coffee-dark italic font-serif leading-relaxed">&ldquo;Dark chocolate mousse with smoky spice notes and subtle tropical acidity&rdquo;</p>
                 </div>
               </div>
-              <p className="text-xs text-coffee-text/60 mb-3 uppercase tracking-wider font-bold">3 ingredients matched</p>
+              <p className="text-xs text-coffee-text/60 mb-3 uppercase tracking-wider font-bold">Top Matched Ingredient</p>
               <div className="bg-cream-surface rounded-xl p-4 border border-border-subtle shadow-sm">
                 <div className="flex items-start gap-3">
                   <MatchScore score={94} size="md" />
@@ -223,7 +262,7 @@ export default function HomePage() {
                     <h4 className="font-serif text-sm md:text-base font-bold text-coffee-dark mb-1 leading-snug">Sulawesi Single-Origin Cacao</h4>
                     <div className="flex items-center gap-1 mb-2">
                       <MapPin size={11} className="text-terracotta flex-shrink-0" />
-                      <span className="text-xs text-coffee-text/70 font-medium truncate">Sulawesi, Indonesia</span>
+                      <span className="text-xs text-coffee-text/70 font-medium truncate">Highlands of South Sulawesi</span>
                     </div>
                     <div className="flex flex-wrap gap-1 mb-2">
                       {['Deep Cocoa', 'Roasted', 'Caramel'].map((note) => (
@@ -236,7 +275,7 @@ export default function HomePage() {
               </div>
               <div className="text-center mt-4">
                 <Link href="/matcher" className="text-xs font-bold text-terracotta hover:text-cta-primary transition-colors inline-flex items-center gap-1">
-                  Explore All Matches<ArrowRight size={12} />
+                  Try Custom Flavor Search <ArrowRight size={12} />
                 </Link>
               </div>
             </motion.div>
@@ -252,3 +291,4 @@ export default function HomePage() {
     </div>
   );
 }
+
