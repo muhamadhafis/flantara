@@ -99,4 +99,4 @@ node_modules/
 .pnpm-store/
 yarn-error.log
 .parcel-cache
-.cache/
+.cache/.env

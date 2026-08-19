@@ -11,6 +11,7 @@ import {
   RotateCcw,
   MapPin,
   ArrowRight,
+  ShoppingCart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -94,8 +95,15 @@ export function ChatbotPopup() {
   const createWelcomeMessage = (): Message => ({
     id: 'welcome',
     role: 'assistant',
-    content: strings.chatbot.initialMessage,
-    suggestions: strings.chatbot.initialSuggestions,
+    content: 'Hello! I am **Flantara Global AI Assistant** powered by **LangGraph & LangChain Tool-Calling**. How can I assist your sourcing, freight estimates, or farmer comparisons today?',
+    suggestions: [
+      '👨‍🌾 Compare Pak Dian Toraja vs Pak Syahril Tapin',
+      '✈️ Freight estimate for 50kg vanilla to Japan',
+      '📅 Check Alor vanilla harvest calendar',
+      '🌱 Find cinnamon substitutes for bakery',
+      '📊 Arabica coffee price trend & export outlook',
+      '🎨 Recommend commodities for pastry culinary style',
+    ],
   });
 
   useEffect(() => {
@@ -119,7 +127,7 @@ export function ChatbotPopup() {
     setTimeout(() => setShowPreview(true), 1000);
   };
 
-  const sendMessage = (text: string) => {
+  const sendMessage = async (text: string) => {
     if (!text.trim()) return;
 
     const userMsg: Message = {
@@ -128,25 +136,39 @@ export function ChatbotPopup() {
       content: text,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
     setInput('');
     setIsTyping(true);
 
-    setTimeout(
-      () => {
-        const response = getResponse(text, strings);
-        const aiMsg: Message = {
-          id: `ai-${Date.now()}`,
-          role: 'assistant',
-          content: response.content,
-          suggestions: response.suggestions,
-          matchLink: response.matchLink,
-        };
-        setMessages((prev) => [...prev, aiMsg]);
-        setIsTyping(false);
-      },
-      800 + Math.random() * 600
-    );
+    try {
+      const apiMessages = newMessages.map(m => ({ role: m.role, content: m.content }));
+      const res = await fetch('/api/ai/chatbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: apiMessages }),
+      });
+      const json = await res.json();
+      
+      const aiMsg: Message = {
+        id: `ai-${Date.now()}`,
+        role: 'assistant',
+        content: json.response || json.message || 'Maaf, terjadi kesalahan.',
+        suggestions: json.needs_clarification 
+          ? ['Bandingkan Pak Dian Toraja dan Pak Syahril Tapin', 'Hitung 50kg vanili ke Singapura']
+          : ['Berapa ongkir 50kg vanili ke Jepang?', 'Bandingkan Pak Dian Toraja dan Pak Syahril Tapin', 'Cek kalender panen vanili Alor'],
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+    } catch {
+      const fallbackMsg: Message = {
+        id: `ai-err-${Date.now()}`,
+        role: 'assistant',
+        content: 'Terjadi masalah koneksi. Pastikan server backend AI berjalan.',
+      };
+      setMessages((prev) => [...prev, fallbackMsg]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -161,11 +183,30 @@ export function ChatbotPopup() {
 
   const formatContent = (content: string) => {
     return content.split('\n').map((line, i) => {
+      // Check for markdown link [text](url)
+      const linkMatch = line.match(/\[(.*?)\]\((.*?)\)/);
+      if (linkMatch) {
+        const [full, btnText, href] = linkMatch;
+        return (
+          <div key={i} className="my-2">
+            <Link
+              href={href}
+              onClick={handleClose}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold shadow-sm hover:bg-terracotta/90 transition-all"
+            >
+              <ShoppingCart size={13} />
+              {btnText}
+              <ArrowRight size={12} />
+            </Link>
+          </div>
+        );
+      }
+
       const bold = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       return (
         <p
           key={i}
-          className={cn('text-sm leading-relaxed', line === '' && 'h-2')}
+          className={cn('text-xs leading-relaxed', line === '' && 'h-1.5')}
           dangerouslySetInnerHTML={{ __html: bold }}
         />
       );
@@ -185,11 +226,11 @@ export function ChatbotPopup() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed bottom-24 right-4 md:bottom-24 md:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm"
+            className="fixed bottom-20 right-3 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-1.5rem)] sm:w-[460px]"
           >
             <div
-              className="bg-white rounded-2xl shadow-2xl border border-coffee-dark/10 overflow-hidden flex flex-col"
-              style={{ height: 'min(520px, calc(100dvh - 160px))' }}
+              className="bg-white rounded-3xl shadow-2xl border border-coffee-dark/10 overflow-hidden flex flex-col"
+              style={{ height: 'min(640px, calc(100dvh - 120px))' }}
             >
               {/* Header */}
               <div className="bg-coffee-dark px-4 py-3 flex items-center justify-between flex-shrink-0">
@@ -395,15 +436,13 @@ export function ChatbotPopup() {
         onClick={isOpen ? handleClose : handleOpen}
         className={cn(
           'fixed z-50',
-          // On mobile: sits cleanly above bottom tab bar (80px)
           'bottom-20 right-3',
-          // On desktop: standard bottom-right placement
           'sm:bottom-6 sm:right-6',
-          'w-11 h-11 sm:w-14 sm:h-14 rounded-full shadow-2xl flex items-center justify-center',
-          'transition-colors duration-300',
+          'w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center',
+          'transition-all duration-300 shadow-[0_0_25px_rgba(196,98,45,0.45)] border border-[#C4622D]/40',
           isOpen
-            ? 'bg-coffee-dark text-white'
-            : 'bg-cta-primary text-white hover:bg-cta-primary-hover'
+            ? 'bg-[#1C0E07] text-white'
+            : 'bg-[#1C0E07] text-[#F5E6D8] hover:bg-[#2A1508]'
         )}
         whileTap={{ scale: 0.92 }}
         whileHover={{ scale: isOpen ? 1 : 1.05 }}

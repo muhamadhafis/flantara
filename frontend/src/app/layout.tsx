@@ -4,7 +4,7 @@ import { TopNavbar } from '@/components/layout/TopNavbar';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { BottomTabBar } from '@/components/layout/BottomTabBar';
 import { Footer } from '@/components/layout/Footer';
-import { ChatbotPopup } from '@/components/ai/ChatbotPopup';
+import { GlobalChatbotWrapper } from '@/components/ai/GlobalChatbotWrapper';
 import { LocaleProvider } from '@/components/LocaleProvider';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
@@ -95,7 +95,7 @@ export default function RootLayout({
           <BottomTabBar />
 
           {/* AI Chatbot Popup — visible on all pages */}
-          <ChatbotPopup />
+          <GlobalChatbotWrapper />
 
           {/* Toast Notifications */}
           <Toaster 

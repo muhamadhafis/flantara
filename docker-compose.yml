@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     image: aic-market-api:latest
     container_name: aic-market-api
+    command: sh -c "npx prisma db push && npx prisma db seed && npm start"
     ports:
       - "3010:3010"
     environment:
@@ -16,6 +17,26 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - aic-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    image: flantara-ai-service:latest
+    container_name: flantara-ai-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - GROQ_API_KEY_FARMER=${GROQ_API_KEY_FARMER}
+      - GROQ_API_KEY_BUYER=${GROQ_API_KEY_BUYER}
+      - FARMER_LLM_API_KEY=${FARMER_LLM_API_KEY:-}
+      - BUYER_LLM_API_KEY=${BUYER_LLM_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LLM_MODEL=qwen/qwen3.6-27b
     restart: unless-stopped
     networks:
       - aic-network

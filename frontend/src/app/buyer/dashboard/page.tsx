@@ -8,6 +8,8 @@ import { productsApi, transactionsApi, usersApi } from '@/lib/api';
 import { ProductCard } from '@/components/product/ProductCard';
 import type { Product, Transaction, User } from '@/types';
 
+import { CulinaryPlaylists } from '@/components/buyer/CulinaryPlaylists';
+
 export default function BuyerDashboardPage() {
   const [savedIngredients, setSavedIngredients] = useState<Product[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -129,6 +131,9 @@ export default function BuyerDashboardPage() {
           </motion.a>
         ))}
       </div>
+
+      {/* Spotify-Style Culinary Playlists Section */}
+      <CulinaryPlaylists />
 
       {/* Recommended Ingredients */}
       <div className="mb-12">
