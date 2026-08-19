@@ -125,7 +125,8 @@ ${text ? `[Additional notes from user]: ${text}` : ''}`;
     parsed.detected_menus = parsed.detected_menus.map((m: any, i: number) => ({ ...m, id: m.id || `menu-${i + 1}` }));
 
     // Fetch real products for each commodity across all menus
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3010/api';
+    const rawApiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3010/api';
+    const apiBase = rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase.replace(/\/+$/, '')}/api`;
     const enrichedMenus = await Promise.all(
       parsed.detected_menus.map(async (menu: any) => {
         const enrichedCommodities = await Promise.all(

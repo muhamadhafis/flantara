@@ -42,11 +42,20 @@ def farmer_intent_router_node(state: FarmerAgentState) -> FarmerAgentState:
 
     if any(k in last_user_msg for k in ["cuaca", "bmkg", "hujan", "panen", "kalender", "weather", "forecast", "ramalan"]):
         state.detected_tool = "weather_bmkg_check"
-        regions = ["toraja", "tapin", "kerinci", "gayo", "banda", "bali", "flores"]
+        regions = [
+            "malang", "toraja", "tapin", "kerinci", "gayo", "banda", "bali", "flores",
+            "berau", "alor", "purwakarta", "bogor", "bandung", "surabaya", "medan",
+            "makassar", "semarang", "solo", "solok", "ciwidey", "banyuwangi", "lampung"
+        ]
         for r in regions:
             if r in last_user_msg:
                 state.region = r.capitalize()
                 break
+        
+        if not state.region:
+            match = re.search(r'(?:cuaca|di|daerah|wilayah)\s+([a-zA-Z]+)', last_user_msg)
+            if match:
+                state.region = match.group(1).capitalize()
 
     elif any(k in last_user_msg for k in ["tren", "radar", "buyer", "trend", "pasar global", "paling dicari", "popular"]):
         state.detected_tool = "market_trend_radar"
@@ -119,7 +128,7 @@ def farmer_tool_execution_node(state: FarmerAgentState) -> FarmerAgentState:
 
     try:
         if tool == "weather_bmkg_check":
-            state.tool_result = weather_bmkg_check.invoke({"region": state.region or "Toraja"})
+            state.tool_result = weather_bmkg_check.invoke({"region": state.region or "Malang"})
         elif tool == "market_trend_radar":
             state.tool_result = market_trend_radar.invoke({"commodity": state.commodity or "General"})
         elif tool == "price_benchmark":
@@ -135,7 +144,6 @@ def farmer_tool_execution_node(state: FarmerAgentState) -> FarmerAgentState:
         else:
             state.tool_result = market_trend_radar.invoke({"commodity": last_user_msg})
     except Exception as e:
-        func = getattr(weather_bmkg_check, 'func', weather_bmkg_check)
         state.tool_result = {"tool": tool, "info": str(e)}
 
     return state
@@ -163,12 +171,13 @@ def farmer_response_synthesizer_node(state: FarmerAgentState) -> str:
     system_prompt = f"""Anda adalah AI Pendamping Petani Flantara (POV Petani).
 Tugas Anda membantu petani lokal Indonesia agar siap melakukan ekspor dan mendapatkan harga terbaik.
 
-PANDUAN FORMAT BALASAN:
-1. BALAS DENGAN BAHASA INDONESIA YANG SANGAT RAMAH, JELAS, DAN MEMBANGKITKAN SEMANGAT PETANI.
-2. Gunakan format poin-poin yang mudah dibaca oleh petani.
-3. Berikan saran praktis dan langkah konkrit yang bisa langsung dilakukan di kebun/aplikasi.
-4. Maksimal 400 kata.
-5. AKHIRI DENGAN TOMBOL LINK DINAMIS BERIKUT:
+PANDUAN BALASAN (DILARANG MENGGUNAKAN SALAM MENGULANG / GAUSAH TAMPILKAN TEKS PEMBUKA TEMPLATE):
+1. LANGSUNG TAMPILKAN HASIL ANALISIS ATAU PRAKIRAAN UNTUK WILAYAH/KOMODITAS TARGET (CONTOH: LANGSUNG MULAI DENGAN "🌦️ **Prakiraan Cuaca Malang (7 Hari Ke Depan)**:").
+2. BALAS DENGAN BAHASA INDONESIA YANG SANGAT RAMAH, JELAS, DAN MEMBANGKITKAN SEMANGAT PETANI.
+3. Gunakan format poin-poin bertingkat (-) yang rapi dan mudah dibaca di layar HP.
+4. CETAK TEBAL (**kata kunci**) pada suhu, tanggal, persentase, harga, dan tindakan kebun.
+5. Maksimal 350 kata.
+6. AKHIRI DENGAN TOMBOL LINK DINAMIS BERIKUT:
    {tool_link}
 
 TOOL EXECUTED: {tool}

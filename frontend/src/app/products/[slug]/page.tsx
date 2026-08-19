@@ -192,7 +192,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coffee-dark/10 to-coffee-dark/5">
-                  <span className="text-6xl">{product.category.icon || '🌿'}</span>
+                  <span className="text-6xl">{product.category?.icon || '🌿'}</span>
                 </div>
               )}
             </div>
@@ -338,7 +338,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               {[
                 { label: 'Location', value: product.farmer.location },
                 { label: 'Farm', value: product.farmer.farmName },
-                { label: 'Commodity', value: product.category.name },
+                { label: 'Commodity', value: product.category?.name || 'Komoditas' },
                 { label: 'Harvest Period', value: product.harvestDate ? new Date(product.harvestDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Year-round' },
               ].map((item) => (
                 <div key={item.label} className="flex items-start gap-3 py-3 border-b border-border-subtle last:border-0">

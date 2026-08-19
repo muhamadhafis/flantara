@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight, Edit2, Trash2 } from 'lucide-react';
+import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight, Edit2, Trash2, Camera, CloudSun, BarChart3 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
@@ -122,6 +122,13 @@ export default function FarmerDashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            href="/farmer/quality-scanner"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta text-white font-bold text-xs shadow-md hover:bg-terracotta/90 transition-all scale-105"
+          >
+            <Camera size={15} />
+            Analisis Produk
+          </Link>
+          <Link
             href="/farmer/story"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold/15 text-coffee-dark font-medium text-xs border border-gold/30 hover:bg-gold/20 transition-colors"
           >
@@ -129,17 +136,31 @@ export default function FarmerDashboardPage() {
             AI Story
           </Link>
           <Link
+            href="/tools/weather"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
+          >
+            <CloudSun size={13} className="text-terracotta" />
+            Cuaca BMKG
+          </Link>
+          <Link
+            href="/tools/benchmark"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
+          >
+            <BarChart3 size={13} className="text-terracotta" />
+            Benchmark Harga
+          </Link>
+          <Link
             href="/farmer/export-readiness"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
           >
-            <Globe2 size={13} className="text-terracotta" />
+            <Globe2 size={13} />
             Ekspor
           </Link>
           <Link
             href="/farmer/products/new"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cta-primary text-cream-base font-medium text-xs hover:bg-cta-primary-hover transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-coffee-dark text-cream-base font-medium text-xs hover:bg-coffee-dark/90 transition-colors"
           >
-            <Plus size={13} />
+            <Plus size={15} />
             Add Listing
           </Link>
         </div>

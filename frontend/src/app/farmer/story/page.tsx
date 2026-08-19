@@ -625,10 +625,10 @@ export default function FarmerStoryGeneratorPage() {
               Setelah story di-publish, AI akan otomatis mendeteksi badge spesialisasi komoditas Anda.
             </p>
             <Link
-              href="/farmer/ai-tools/specialist"
+              href="/farmer/dashboard"
               className="inline-flex items-center gap-1 text-xs text-gold hover:underline"
             >
-              Cek badge Anda →
+              Lihat di Dashboard →
             </Link>
           </div>
         </div>

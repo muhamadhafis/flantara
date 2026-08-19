@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       // Fallback if Python service is loading or starting up
     }
 
-    // Direct fallback to Groq with 2-turn conversation memory & English global export system prompt
+    // Direct fallback to Groq with conversation memory
     const { groqChat } = await import('@/lib/groq');
     
     const formattedHistory = messages.slice(-5).map((m: any) => `${m.role.toUpperCase()}: ${m.content}`).join('\n');
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
 ALWAYS RESPOND EXCLUSIVELY IN PROFESSIONAL ENGLISH FOR GLOBAL EXPORT BUYERS AND INVESTORS.
 
 GLOBAL EXPORT FORMATTING GUIDELINES:
-1. MAX 500 TOKENS OUTPUT. Clear, professional, structured, persuasive for global buyers/importers.
-2. USE HEAVY BOLDING for all prices, metrics, certifications, origins, and key takeaways (e.g. **$12.50 / kg**, **Organic & Fair Trade**, **Peak Harvest**).
-3. FOCUS ON EXPORT ADVANTAGES: Quality standards, international certifications, origin terroir, logistics readiness.
+1. MAX 500 TOKENS OUTPUT. JUMP DIRECTLY TO THE CORE ANSWER WITHOUT REPETITIVE GREETINGS OR TEMPLATE OVERHEAD.
+2. USE BULLET POINTS for clean readability.
+3. USE HEAVY BOLDING for all prices, metrics, certifications, origins, and key takeaways (e.g. **$12.50 / kg**, **Organic & Fair Trade**, **Peak Harvest**).
 4. RECOMMENDATION BUTTON AT THE END:
    - If user asks about Farmers/Petani: include [👨‍🌾 View Farmer Profiles & Certifications](/farmers)
    - If user asks about Products/Freight/Prices: include [🛒 View Sourcing Catalog](/explore)`;

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Globe, User, Plus, Sparkles, ShieldCheck, ArrowRight, LogOut, Package, ShoppingBag } from 'lucide-react';
+import { Search, Globe, User, Plus, Sparkles, ShieldCheck, ArrowRight, LogOut, Package, ShoppingBag, CloudSun, BarChart3, TrendingUp } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/components/LocaleProvider';
@@ -21,6 +21,8 @@ export function TopNavbar() {
     { href: '/explore', label: strings.nav.explore },
     { href: '/farmers', label: strings.nav.farmers },
     { href: '/komoditas', label: strings.nav.spotlights },
+    { href: '/tools/weather', label: 'Cuaca BMKG' },
+    { href: '/tools/benchmark', label: 'Benchmark' },
     { href: '/about', label: strings.nav.about },
   ];
 
@@ -28,14 +30,19 @@ export function TopNavbar() {
     { href: '/farmer/dashboard', label: 'Dashboard' },
     { href: '/farmer/orders', label: 'Pesanan' },
     { href: '/farmer/products', label: 'Produk' },
-    { href: '/farmer/story', label: 'Story' },
+    { href: '/farmer/story', label: 'AI Story' },
     { href: '/farmer/export-readiness', label: 'Ekspor' },
+    { href: '/tools/weather', label: 'Cuaca' },
+    { href: '/tools/benchmark', label: 'Benchmark' },
   ];
 
   const buyerNavLinks = [
     { href: '/buyer/dashboard', label: strings.nav.buyerDashboard },
     { href: '/buyer/orders', label: 'Pesanan Saya' },
     { href: '/explore', label: strings.nav.buyerExplore },
+    { href: '/komoditas', label: 'Komoditas' },
+    { href: '/tools/radar', label: 'Radar Tren' },
+    { href: '/tools/benchmark', label: 'Benchmark' },
   ];
 
   const isFarmerPath = pathname.startsWith('/farmer/') || pathname === '/farmer';
@@ -72,7 +79,7 @@ export function TopNavbar() {
     : publicNavLinks;
 
   return (
-    <header className="hidden md:block sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-border-subtle shadow-sm">
+    <header className="hidden md:block sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-border-subtle shadow-xs">
       <nav className="editorial-container flex items-center justify-between h-16">
         {/* Logo & Portal Badge */}
         <div className="flex items-center gap-4">
@@ -94,7 +101,7 @@ export function TopNavbar() {
         </div>
 
         {/* Dynamic Context Navigation Links */}
-        <div className="flex items-center gap-4 lg:gap-6">
+        <div className="flex items-center gap-3 lg:gap-5">
           {activeNavLinks.map((link) => {
             const isActive = link.href === '/'
               ? pathname === '/'
@@ -105,7 +112,7 @@ export function TopNavbar() {
                 key={link.href + link.label}
                 href={link.href}
                 className={cn(
-                  'relative py-1 text-sm font-semibold transition-colors duration-200 hover:text-terracotta flex items-center',
+                  'relative py-1 text-xs lg:text-sm font-semibold transition-colors duration-200 hover:text-terracotta flex items-center',
                   isActive ? 'text-terracotta font-bold' : 'text-coffee-dark/80'
                 )}
               >
@@ -169,7 +176,6 @@ export function TopNavbar() {
           {/* Farmer Specific Action Button */}
           {isFarmer && (
             <>
-              {/* Manage Produk moved to text links above to save space. We can keep a quick Add action instead if needed, but for now we remove the large Manage Produk button to declutter */}
               <div className="h-4 w-px bg-border-subtle hidden md:block" />
               <Link
                 href="/farmer/dashboard"
@@ -201,7 +207,7 @@ export function TopNavbar() {
             <>
               <Link
                 href="/matcher"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold text-coffee-dark text-xs font-bold hover:bg-gold/90 transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold text-coffee-dark text-xs font-bold hover:bg-gold/90 transition-colors shadow-xs"
               >
                 <Sparkles size={14} />
                 AI Matcher
@@ -253,7 +259,7 @@ export function TopNavbar() {
               </Link>
               <Link
                 href="/auth/register"
-                className="text-sm font-semibold px-4 py-2 rounded-xl bg-cta-primary text-cream-base hover:bg-cta-primary-hover transition-colors shadow-sm"
+                className="text-sm font-semibold px-4 py-2 rounded-xl bg-cta-primary text-cream-base hover:bg-cta-primary-hover transition-colors shadow-xs"
               >
                 {strings.nav.register}
               </Link>
@@ -261,7 +267,6 @@ export function TopNavbar() {
           )}
         </div>
       </nav>
-
     </header>
   );
 }

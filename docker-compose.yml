@@ -1,4 +1,27 @@
 services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:3010/api
+        - NEXT_PUBLIC_AI_SERVICE_URL=http://localhost:8000
+    image: flantara-frontend:latest
+    container_name: flantara-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - NEXT_PUBLIC_API_URL=http://localhost:3010/api
+      - NEXT_PUBLIC_AI_SERVICE_URL=http://localhost:8000
+    depends_on:
+      - api
+      - ai-service
+    restart: unless-stopped
+    networks:
+      - aic-network
+
   api:
     build:
       context: ./backend

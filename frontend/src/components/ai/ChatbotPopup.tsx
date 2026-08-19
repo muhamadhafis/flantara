@@ -9,13 +9,14 @@ import {
   Sparkles,
   Bot,
   RotateCcw,
-  MapPin,
-  ArrowRight,
   ShoppingCart,
+  ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/components/LocaleProvider';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Message {
   id: string;
@@ -25,42 +26,49 @@ interface Message {
   matchLink?: string;
 }
 
-// No Date() at module level — avoids SSR/client hydration mismatch
-function getResponse(input: string, strings: any): { content: string; suggestions?: string[]; matchLink?: string } {
-  const lower = input.toLowerCase();
-  if (lower.includes('coklat') || lower.includes('chocolate') || lower.includes('cacao') || lower.includes('kakao')) {
-    return {
-      content: strings.chatbot.chocolateMessage,
-      matchLink: '/matcher',
-      suggestions: strings.chatbot.chocolateSuggestions,
-    };
-  }
-  if (lower.includes('vanilla') || lower.includes('vanila')) {
-    return {
-      content: strings.chatbot.vanillaMessage,
-      matchLink: '/products/east-java-premium-vanilla',
-      suggestions: strings.chatbot.vanillaSuggestions,
-    };
-  }
-  if (lower.includes('kopi') || lower.includes('coffee') || lower.includes('arabika')) {
-    return {
-      content: strings.chatbot.coffeeMessage,
-      matchLink: '/products/java-preanger-arabica',
-      suggestions: strings.chatbot.coffeeSuggestions,
-    };
-  }
-  if (lower.includes('matcher') || lower.includes('ai') || lower.includes('cara kerja')) {
-    return {
-      content: strings.chatbot.matcherMessage,
-      matchLink: '/matcher',
-      suggestions: strings.chatbot.matcherSuggestions,
-    };
-  }
-  return {
-    content: strings.chatbot.defaultMessage,
-    suggestions: strings.chatbot.defaultSuggestions,
-  };
-}
+const assistantMarkdownComponents = {
+  p: ({ children }: any) => <p className="mb-2 last:mb-0 leading-relaxed text-xs text-coffee-dark font-normal">{children}</p>,
+  ul: ({ children }: any) => <ul className="list-disc pl-4 my-2 space-y-1.5 text-xs text-coffee-dark block">{children}</ul>,
+  ol: ({ children }: any) => <ol className="list-decimal pl-4 my-2 space-y-1.5 text-xs text-coffee-dark block">{children}</ol>,
+  li: ({ children }: any) => <li className="leading-relaxed text-xs text-coffee-dark">{children}</li>,
+  strong: ({ children }: any) => (
+    <strong className="font-bold text-coffee-dark">
+      {children}
+    </strong>
+  ),
+  em: ({ children }: any) => <em className="italic text-coffee-text/80">{children}</em>,
+  code: ({ children }: any) => (
+    <code className="bg-coffee-dark/10 text-terracotta px-1.5 py-0.5 rounded text-[11px] font-mono">{children}</code>
+  ),
+  blockquote: ({ children }: any) => (
+    <blockquote className="border-l-3 border-terracotta pl-3 italic text-coffee-text/80 my-2 bg-terracotta/5 py-1 rounded-r">
+      {children}
+    </blockquote>
+  ),
+  h1: ({ children }: any) => <h1 className="font-serif font-bold text-sm text-coffee-dark my-1.5">{children}</h1>,
+  h2: ({ children }: any) => <h2 className="font-serif font-bold text-xs text-coffee-dark my-1.5">{children}</h2>,
+  h3: ({ children }: any) => <h3 className="font-serif font-bold text-xs text-coffee-dark my-1">{children}</h3>,
+  a: ({ href, children }: any) => (
+    <Link
+      href={href || '#'}
+      className="inline-flex items-center gap-1 px-2.5 py-1 my-1 rounded-lg bg-terracotta text-white font-bold text-[11px] hover:bg-terracotta/90 transition-all shadow-sm"
+    >
+      {children}
+    </Link>
+  ),
+  table: ({ children }: any) => (
+    <div className="overflow-x-auto my-2 rounded-lg border border-border-subtle">
+      <table className="min-w-full text-[11px] border-collapse">{children}</table>
+    </div>
+  ),
+  th: ({ children }: any) => <th className="bg-coffee-dark text-white px-2.5 py-1.5 text-left font-bold border-b border-border-subtle">{children}</th>,
+  td: ({ children }: any) => <td className="border-t border-border-subtle px-2.5 py-1.5 bg-white/70 text-coffee-dark">{children}</td>,
+};
+
+const userMarkdownComponents = {
+  p: ({ children }: any) => <p className="mb-0 leading-relaxed text-xs text-white font-medium">{children}</p>,
+  strong: ({ children }: any) => <strong className="font-bold text-gold">{children}</strong>,
+};
 
 export function ChatbotPopup() {
   const { strings } = useLocale();
@@ -69,18 +77,14 @@ export function ChatbotPopup() {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
-  // Show preview bubble after a delay, hide when chat is opened
   const [showPreview, setShowPreview] = useState(false);
-  // Mounted guard to avoid SSR hydration issues
   const [mounted, setMounted] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Only render on client
   useEffect(() => {
     setMounted(true);
-    // Show preview bubble after 3s
     const timer = setTimeout(() => setShowPreview(true), 3000);
     return () => clearTimeout(timer);
   }, []);
@@ -95,14 +99,19 @@ export function ChatbotPopup() {
   const createWelcomeMessage = (): Message => ({
     id: 'welcome',
     role: 'assistant',
-    content: 'Hello! I am **Flantara Global AI Assistant** powered by **LangGraph & LangChain Tool-Calling**. How can I assist your sourcing, freight estimates, or farmer comparisons today?',
+    content: `Halo! Saya **Flantara Buyer AI Assistant**.
+
+Saya siap membantu pencarian komoditas premium Indonesia, estimasi ongkir ekspor, perbandingan profil petani, hingga pencocokan resep kuliner:
+
+- ☕ **Pencarian Komoditas**: Kakao Berau, Vanili Alor, Kopi Toraja
+- ✈️ **Analisis Freight**: Perkiraan ongkir air/sea freight ke Jepang, Singapura, Eropa
+- 🛡️ **Trust Score**: Profil sertifikasi & garansi escrow petani`,
     suggestions: [
-      '👨‍🌾 Compare Pak Dian Toraja vs Pak Syahril Tapin',
-      '✈️ Freight estimate for 50kg vanilla to Japan',
-      '📅 Check Alor vanilla harvest calendar',
-      '🌱 Find cinnamon substitutes for bakery',
-      '📊 Arabica coffee price trend & export outlook',
-      '🎨 Recommend commodities for pastry culinary style',
+      '☕ Cari Kopi Arabika Java Preanger',
+      '🍰 Manggis Purwakarta untuk Pastry',
+      '✈️ Hitung ongkir 50kg vanili ke Jepang',
+      '👨‍🌾 Bandingkan Pak Dian Toraja vs Pak Syahril Tapin',
+      '🍫 Rekomendasi Kakao Single-Origin Berau',
     ],
   });
 
@@ -123,7 +132,6 @@ export function ChatbotPopup() {
 
   const handleClose = () => {
     setIsOpen(false);
-    // Re-show preview after closing (with short delay)
     setTimeout(() => setShowPreview(true), 1000);
   };
 
@@ -181,39 +189,6 @@ export function ChatbotPopup() {
     setInput('');
   };
 
-  const formatContent = (content: string) => {
-    return content.split('\n').map((line, i) => {
-      // Check for markdown link [text](url)
-      const linkMatch = line.match(/\[(.*?)\]\((.*?)\)/);
-      if (linkMatch) {
-        const [full, btnText, href] = linkMatch;
-        return (
-          <div key={i} className="my-2">
-            <Link
-              href={href}
-              onClick={handleClose}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold shadow-sm hover:bg-terracotta/90 transition-all"
-            >
-              <ShoppingCart size={13} />
-              {btnText}
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-        );
-      }
-
-      const bold = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      return (
-        <p
-          key={i}
-          className={cn('text-xs leading-relaxed', line === '' && 'h-1.5')}
-          dangerouslySetInnerHTML={{ __html: bold }}
-        />
-      );
-    });
-  };
-
-  // Don't render anything on server — prevents hydration mismatch
   if (!mounted) return null;
 
   return (
@@ -226,37 +201,41 @@ export function ChatbotPopup() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed bottom-20 right-3 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-1.5rem)] sm:w-[460px]"
+            className="fixed bottom-20 right-3 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-1.5rem)] sm:w-[420px]"
           >
             <div
-              className="bg-white rounded-3xl shadow-2xl border border-coffee-dark/10 overflow-hidden flex flex-col"
-              style={{ height: 'min(640px, calc(100dvh - 120px))' }}
+              className="bg-cream-base rounded-3xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col"
+              style={{ height: 'min(600px, calc(100dvh - 120px))' }}
             >
               {/* Header */}
-              <div className="bg-coffee-dark px-4 py-3 flex items-center justify-between flex-shrink-0">
+              <div className="bg-coffee-dark px-4 py-3.5 flex items-center justify-between flex-shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center border border-gold/30">
                     <Sparkles size={16} className="text-gold" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-white">Flantara AI</p>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-white">Flantara Buyer Assistant</p>
+                      <span className="text-[9px] font-extrabold bg-terracotta/80 text-white px-1.5 py-0.2 rounded">B2B AI</span>
+                    </div>
+                    <div className="flex items-center gap-1 mt-0.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                      <p className="text-[10px] text-cream-base/60">{strings.chatbot.onlineStatus}</p>
+                      <p className="text-[10px] text-cream-base/70">Online • Sourcing & Export AI</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={resetChat}
-                    className="p-1.5 rounded-lg text-cream-base/50 hover:text-cream-base hover:bg-white/10 transition-colors"
+                    className="p-1.5 rounded-lg text-cream-base/60 hover:text-cream-base hover:bg-white/10 transition-colors"
                     aria-label="Reset chat"
+                    title="Reset percakapan"
                   >
                     <RotateCcw size={14} />
                   </button>
                   <button
                     onClick={handleClose}
-                    className="p-1.5 rounded-lg text-cream-base/50 hover:text-cream-base hover:bg-white/10 transition-colors"
+                    className="p-1.5 rounded-lg text-cream-base/60 hover:text-cream-base hover:bg-white/10 transition-colors"
                     aria-label="Close chat"
                   >
                     <X size={16} />
@@ -264,54 +243,59 @@ export function ChatbotPopup() {
                 </div>
               </div>
 
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+              {/* Messages Feed */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-cream-base scrollbar-thin scrollbar-thumb-coffee-dark/10">
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
                     className={cn(
-                      'flex gap-2',
-                      msg.role === 'user' ? 'justify-end' : 'justify-start'
+                      'flex gap-2 items-start',
+                      msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'
                     )}
                   >
                     {msg.role === 'assistant' && (
-                      <div className="w-6 h-6 rounded-full bg-terracotta/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Bot size={12} className="text-terracotta" />
+                      <div className="w-7 h-7 rounded-full bg-terracotta/15 flex items-center justify-center flex-shrink-0 mt-0.5 border border-terracotta/20">
+                        <Bot size={14} className="text-terracotta" />
                       </div>
                     )}
                     <div className={cn('max-w-[85%]', msg.role === 'user' ? 'items-end' : 'items-start')}>
                       <div
                         className={cn(
-                          'px-3.5 py-2.5 rounded-2xl',
+                          'px-4 py-3 rounded-2xl text-xs leading-relaxed shadow-sm',
                           msg.role === 'user'
-                            ? 'bg-cta-primary text-white rounded-tr-sm'
-                            : 'bg-cream-surface text-coffee-text rounded-tl-sm border border-border-subtle'
+                            ? 'bg-coffee-dark text-white rounded-tr-sm font-medium'
+                            : 'bg-cream-surface text-coffee-dark rounded-tl-sm border border-border-subtle'
                         )}
                       >
-                        <div className="space-y-0.5">{formatContent(msg.content)}</div>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={msg.role === 'user' ? userMarkdownComponents : assistantMarkdownComponents}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
                       </div>
 
                       {/* Match Link */}
                       {msg.matchLink && (
                         <Link
                           href={msg.matchLink}
-                          className="mt-2 flex items-center gap-1 text-xs font-semibold text-terracotta hover:text-cta-primary transition-colors"
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta text-white text-[11px] font-bold shadow-sm hover:bg-terracotta/90 transition-all"
                           onClick={handleClose}
                         >
-                          <MapPin size={11} />
-                          Lihat detail
+                          <ShoppingCart size={12} />
+                          Lihat Katalog Produk
                           <ArrowRight size={11} />
                         </Link>
                       )}
 
                       {/* Quick Suggestions */}
                       {msg.suggestions && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-2.5 flex flex-col gap-1.5">
                           {msg.suggestions.map((s) => (
                             <button
                               key={s}
                               onClick={() => sendMessage(s)}
-                              className="text-[11px] px-2.5 py-1 rounded-full border border-terracotta/30 text-terracotta hover:bg-terracotta/10 transition-colors font-medium"
+                              className="text-left text-[11px] px-3 py-1.5 rounded-xl border border-terracotta/30 bg-cream-surface text-terracotta hover:bg-terracotta hover:text-white transition-all font-medium shadow-sm"
                             >
                               {s}
                             </button>
@@ -325,14 +309,14 @@ export function ChatbotPopup() {
                 {/* Typing indicator */}
                 {isTyping && (
                   <div className="flex gap-2 items-start">
-                    <div className="w-6 h-6 rounded-full bg-terracotta/10 flex items-center justify-center flex-shrink-0">
-                      <Bot size={12} className="text-terracotta" />
+                    <div className="w-7 h-7 rounded-full bg-terracotta/15 flex items-center justify-center flex-shrink-0 border border-terracotta/20">
+                      <Bot size={14} className="text-terracotta" />
                     </div>
-                    <div className="bg-cream-surface border border-border-subtle px-3.5 py-2.5 rounded-2xl rounded-tl-sm">
-                      <div className="flex gap-1 items-center h-4">
-                        <div className="w-1.5 h-1.5 bg-coffee-text/30 rounded-full animate-bounce [animation-delay:0ms]" />
-                        <div className="w-1.5 h-1.5 bg-coffee-text/30 rounded-full animate-bounce [animation-delay:150ms]" />
-                        <div className="w-1.5 h-1.5 bg-coffee-text/30 rounded-full animate-bounce [animation-delay:300ms]" />
+                    <div className="bg-cream-surface border border-border-subtle px-4 py-3 rounded-2xl rounded-tl-sm">
+                      <div className="flex gap-1.5 items-center h-4">
+                        <div className="w-2 h-2 bg-terracotta/60 rounded-full animate-bounce [animation-delay:0ms]" />
+                        <div className="w-2 h-2 bg-terracotta/60 rounded-full animate-bounce [animation-delay:150ms]" />
+                        <div className="w-2 h-2 bg-terracotta/60 rounded-full animate-bounce [animation-delay:300ms]" />
                       </div>
                     </div>
                   </div>
@@ -341,13 +325,13 @@ export function ChatbotPopup() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Input */}
+              {/* Input Form */}
               <form
                 onSubmit={handleSubmit}
                 className="px-3 py-3 border-t border-border-subtle bg-white flex-shrink-0"
               >
                 <div className={cn(
-                  'flex items-center gap-2 bg-cream-surface rounded-xl px-3 py-1.5 transition-all duration-150',
+                  'flex items-center gap-2 bg-cream-surface rounded-2xl px-3.5 py-2 transition-all duration-150',
                   inputFocused
                     ? 'ring-2 ring-terracotta/60 shadow-sm'
                     : 'ring-1 ring-coffee-dark/10'
@@ -359,32 +343,32 @@ export function ChatbotPopup() {
                     onChange={(e) => setInput(e.target.value)}
                     onFocus={() => setInputFocused(true)}
                     onBlur={() => setInputFocused(false)}
-                    placeholder={strings.chatbot.sendPlaceholder}
-                    className="flex-1 bg-transparent text-sm text-coffee-text placeholder:text-coffee-text/35 outline-none [&:focus-visible]:outline-none [&:focus-visible]:ring-0"
+                    placeholder="Tanya komoditas, ongkir ekspor, atau info petani..."
+                    className="flex-1 bg-transparent text-xs font-medium text-coffee-dark placeholder:text-coffee-text/40 outline-none"
                     disabled={isTyping}
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || isTyping}
-                    className="w-7 h-7 rounded-lg bg-cta-primary text-white flex items-center justify-center disabled:opacity-40 transition-opacity flex-shrink-0 hover:bg-cta-primary-hover"
+                    className="w-8 h-8 rounded-xl bg-cta-primary text-white flex items-center justify-center disabled:opacity-40 transition-all flex-shrink-0 hover:bg-cta-primary-hover shadow-sm"
                     aria-label="Send message"
                   >
-                    <Send size={13} />
+                    <Send size={14} />
                   </button>
                 </div>
-                <p className="text-[10px] text-coffee-text/30 text-center mt-1.5">
-                  Powered by Flantara AI •{' '}
-                  <Link href="/matcher" className="hover:text-terracotta" onClick={handleClose}>
-                    Try full AI Matcher
+                <div className="flex items-center justify-between px-1 mt-1.5 text-[10px] text-coffee-text/50">
+                  <span>Powered by Flantara Sourcing AI</span>
+                  <Link href="/matcher" className="text-terracotta font-semibold hover:underline" onClick={handleClose}>
+                    Coba Full AI Matcher →
                   </Link>
-                </p>
+                </div>
               </form>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── PREVIEW BUBBLE (Desktop only, hidden on mobile to avoid covering screen content) ───────── */}
+      {/* Preview Bubble */}
       <AnimatePresence>
         {showPreview && !isOpen && (
           <motion.div
@@ -394,9 +378,7 @@ export function ChatbotPopup() {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="hidden sm:block fixed z-50 bottom-[5.5rem] right-6"
           >
-            {/* Bubble card */}
             <div className="relative bg-white rounded-2xl shadow-xl border border-coffee-dark/10 px-4 py-3 w-64">
-              {/* Dismiss × */}
               <button
                 onClick={() => setShowPreview(false)}
                 className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-coffee-dark text-white flex items-center justify-center shadow hover:bg-terracotta transition-colors"
@@ -405,18 +387,16 @@ export function ChatbotPopup() {
                 <X size={9} />
               </button>
 
-              {/* Content — clickable */}
               <button onClick={handleOpen} className="text-left w-full">
-                <p className="text-xs font-bold text-coffee-dark leading-snug line-clamp-1">
-                  👋 Ada yang bisa saya bantu?
+                <p className="text-xs font-bold text-coffee-dark leading-snug flex items-center gap-1">
+                  <span>👋</span> Cari Bahan Baku Flantara?
                 </p>
-                <p className="text-[11px] text-coffee-text/55 mt-0.5 leading-snug line-clamp-2">
-                  Cari bahan premium Indonesia atau tanya info petani!
+                <p className="text-[11px] text-coffee-text/60 mt-0.5 leading-snug line-clamp-2">
+                  Tanya rekomendasi komoditas, perkiraan ongkir, atau info petani!
                 </p>
               </button>
             </div>
 
-            {/* Triangle tail pointing DOWN-RIGHT toward the button */}
             <div
               className="absolute bg-white border-r border-b border-coffee-dark/10"
               style={{
@@ -431,7 +411,7 @@ export function ChatbotPopup() {
         )}
       </AnimatePresence>
 
-      {/* ── FLOATING TRIGGER BUTTON ──────────────────────────── */}
+      {/* Floating Trigger Button */}
       <motion.button
         onClick={isOpen ? handleClose : handleOpen}
         className={cn(
@@ -469,7 +449,6 @@ export function ChatbotPopup() {
               className="relative"
             >
               <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
-              {/* Gold dot indicator */}
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-gold border-2 border-white" />
             </motion.div>
           )}

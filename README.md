@@ -21,6 +21,7 @@ Premium single-origin Indonesian ingredients sourced directly from verified farm
 |---|---|
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion |
 | Backend | Node.js, Express, TypeScript, Prisma ORM |
+| AI Service | Python 3.11, FastAPI, LangGraph, Groq SDK |
 | Database | PostgreSQL 16 |
 | Auth | JWT (jsonwebtoken + bcryptjs) |
 | Container | Docker + Docker Compose |
@@ -51,6 +52,15 @@ flantara/
 │   │   ├── schema.prisma
 │   │   └── seed.ts
 │   └── .env           # DATABASE_URL, JWT_SECRET, PORT
+├── ai-service/        # Python FastAPI AI Service
+│   ├── app/
+│   │   ├── main.py    # FastAPI routes & entry point
+│   │   ├── llm.py     # Groq LLM integration
+│   │   ├── graph.py   # Buyer agent workflow (LangGraph)
+│   │   ├── farmer_graph.py # Farmer agent workflow (LangGraph)
+│   │   └── tools/     # Agent tools (BMKG weather, price benchmark, OCR, etc.)
+│   ├── Dockerfile
+│   └── requirements.txt
 └── docker-compose.yml
 ```
 
@@ -60,7 +70,7 @@ flantara/
 
 ### Prasyarat
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) terinstall dan berjalan
-- Port `3010` (API) dan `5442` (PostgreSQL) tidak digunakan
+- Port `3000` (Frontend Next.js), `3010` (Backend API), `8000` (AI Service), dan `5442` (PostgreSQL) tidak digunakan
 
 ### Langkah 1 — Clone & masuk ke direktori
 
@@ -68,16 +78,17 @@ flantara/
 cd flantara
 ```
 
-### Langkah 2 — Jalankan Docker Compose
+### Langkah 2 — Jalankan Seluruh Stack dengan Docker Compose
 
 ```bash
 docker compose up --build -d
 ```
 
-Ini akan:
-1. Build image backend dari `./backend/Dockerfile`
-2. Menjalankan PostgreSQL 16 di container `aic-market-db`
-3. Menjalankan Express API di container `aic-market-api` (port 3010)
+Ini akan secara otomatis membendung & menjalankan 4 service sekaligus:
+1. **Frontend (Next.js)** ➜ `http://localhost:3000` (Container `flantara-frontend`)
+2. **Backend API (Node.js/Express)** ➜ `http://localhost:3010` (Container `aic-market-api`)
+3. **AI Microservice (Python FastAPI/Groq/LangGraph)** ➜ `http://localhost:8000` (Container `flantara-ai-service`)
+4. **Database (PostgreSQL 16)** ➜ `localhost:5442` (Container `aic-market-db`)
 
 ### Langkah 3 — Migrasi Database
 
@@ -121,97 +132,7 @@ docker compose down -v
 
 ---
 
-## Cara Menjalankan Secara Manual (Development)
-
-### Backend
-
-#### 1. Setup environment
-
-```bash
-cd backend
-cp .env.example .env
-```
-
-Isi `.env`:
-```env
-NODE_ENV=development
-PORT=3010
-DATABASE_URL=postgresql://aic_user:aic_pass@localhost:5442/aic_market?schema=public
-JWT_SECRET=dev-secret-aic-market-2024
-JWT_EXPIRES_IN=7d
-```
-
-#### 2. Jalankan PostgreSQL via Docker (Only Database)
-
-```bash
-docker compose up db -d
-```
-
-#### 3. Install dependencies
-
-```bash
-cd backend
-npm install
-```
-
-#### 4. Migrasi Database
-
-```bash
-npx prisma migrate dev --name init
-```
-
-Perintah ini akan:
-- Membuat tabel-tabel di database berdasarkan `prisma/schema.prisma`
-- Generate Prisma Client
-- Menyimpan file migrasi di `prisma/migrations/`
-
-#### 5. Seed Data
-
-```bash
-npx prisma db seed
-```
-
-#### 6. Jalankan backend
-
-```bash
-npm run dev
-```
-
-Backend berjalan di `http://localhost:3010`
-
----
-
-### Frontend
-
-#### 1. Setup environment
-
-```bash
-cd frontend
-cp .env.local
-```
-
-Isi `.env.local`:
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3010/api
-```
-
-#### 2. Install dependencies
-
-```bash
-npm install
-```
-
-#### 3. Jalankan frontend
-
-```bash
-npm run dev
-```
-
-Frontend berjalan di `http://localhost:3000`
-
----
-
-## Perintah Prisma yang Berguna
+## Perintah Prisma yang Berguna (Via Docker Container)
 
 | Perintah | Keterangan |
 |---|---|
@@ -252,6 +173,16 @@ Frontend berjalan di `http://localhost:3000`
 | GET | `/api/categories/groups` | List grup rasa kategori | — |
 | GET | `/api/categories/:id/products` | List produk berdasarkan kategori | — |
 | GET | `/api/api-docs` | Dokumentasi Swagger UI | — |
+
+### AI Service Endpoints (Port 8000)
+
+| Method | Endpoint | Keterangan | Auth |
+|---|---|---|---|
+| GET | `/health` | Health check AI service status | — |
+| POST | `/buyer/chat` | AI agent chat khusus Buyer | — |
+| POST | `/farmer/chat` | AI agent chat khusus Farmer | — |
+| POST | `/farmer/ocr-extract` | Upload & ekstraksi data sertifikat/lahan (PDF/DOCX/TXT) | — |
+| POST | `/farmer/tool` | Direct tool call (weather_bmkg_check, price_benchmark, dll.) | — |
 
 ---
 
@@ -297,26 +228,14 @@ Token JWT disimpan otomatis ke `localStorage` setelah login dan dikirim sebagai 
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | `http://localhost:3010/api` | URL backend API |
 
+### AI Service (`ai-service/.env`)
+
+| Variable | Default | Keterangan |
+|---|---|---|
+| `PORT` | `8000` | Port server AI Service |
+| `GROQ_API_KEY` | — | API Key Groq default |
+| `GROQ_API_KEY_FARMER` | — | API Key Groq khusus role Farmer (opsional) |
+| `GROQ_API_KEY_BUYER` | — | API Key Groq khusus role Buyer (opsional) |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Model LLM yang digunakan |
+
 ---
-
-## Troubleshooting
-
-**Container tidak mau start:**
-```bash
-docker compose logs api
-docker compose logs db
-```
-
-**Database connection refused:**
-- Pastikan container `db` sudah `healthy` sebelum `api` start
-- Cek port `5442` tidak dipakai aplikasi lain
-
-**Prisma migration error:**
-```bash
-# Reset total (hapus semua data)
-docker compose exec api npx prisma migrate reset --force
-```
-
-**Frontend tidak bisa hit API (CORS error):**
-- Pastikan `NEXT_PUBLIC_API_URL` di `.env.local` sudah benar
-- Backend default allow semua origin (`cors()`) — aman untuk development

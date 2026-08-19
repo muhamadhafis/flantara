@@ -76,7 +76,7 @@ export interface Product {
   farmerId: string;
   farmer: Farmer;
   categoryId: string;
-  category: Category;
+  category?: Category;
   name: string;
   slug?: string;
   description?: string;

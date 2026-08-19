@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Bookmark, ShoppingBag, Sparkles, CreditCard, ArrowRight, MapPin, ExternalLink } from 'lucide-react';
+import { Bookmark, ShoppingBag, Sparkles, CreditCard, ArrowRight, MapPin, ExternalLink, Globe2, BarChart3 } from 'lucide-react';
 import { productsApi, transactionsApi, usersApi } from '@/lib/api';
 import { ProductCard } from '@/components/product/ProductCard';
 import type { Product, Transaction, User } from '@/types';
@@ -88,17 +88,31 @@ export default function BuyerDashboardPage() {
             Welcome back, {user.name}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/matcher"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold/15 text-coffee-dark font-medium text-xs border border-gold/30 hover:bg-gold/20 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold/15 text-coffee-dark font-bold text-xs border border-gold/30 hover:bg-gold/20 transition-colors"
           >
             <Sparkles size={14} className="text-gold" />
             AI Matcher
           </Link>
           <Link
+            href="/tools/radar"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
+          >
+            <Globe2 size={13} className="text-terracotta" />
+            Radar Tren
+          </Link>
+          <Link
+            href="/tools/benchmark"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
+          >
+            <BarChart3 size={13} className="text-terracotta" />
+            Benchmark
+          </Link>
+          <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cta-primary text-cream-base font-medium text-xs hover:bg-cta-primary-hover transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cta-primary text-cream-base font-bold text-xs hover:bg-cta-primary-hover transition-colors shadow-sm"
           >
             Explore Marketplace
           </Link>
