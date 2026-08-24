@@ -10,6 +10,7 @@ export const createProductSchema = z.object({
   images: z.array(z.string().url()).optional().default([]),
   status: z.enum(['AVAILABLE', 'PRE_ORDER', 'SOLD_OUT']).optional().default('AVAILABLE'),
   harvestDate: z.string().datetime().optional(),
+  labTestLink: z.string().optional().nullable(),
 });
 
 export const updateProductSchema = createProductSchema.partial();

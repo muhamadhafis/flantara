@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Camera, Upload, ArrowLeft, Sparkles, CheckCircle2, ShieldCheck,
   RefreshCw, Award, TrendingUp, AlertTriangle, ChevronRight, Zap,
-  FileText, Cpu, Scan, Eye, Flame, Layers, Tag, ExternalLink, Plus
+  FileText, Cpu, Scan, Eye, Flame, Layers, Tag, ExternalLink, Plus, X
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
@@ -34,160 +34,160 @@ interface QualityAnalysisResult {
 
 const SAMPLE_PRESETS: { id: string; name: string; origin: string; image: string; result: QualityAnalysisResult }[] = [
   {
-    id: 'cacao-berau',
-    name: 'Kakao Single-Origin Berau',
-    origin: 'Berau, Kalimantan Timur',
-    image: '/images/samples/cacao-berau.png',
+    id: 'anggur',
+    name: 'Anggur Merah Premium',
+    origin: 'Probolinggo, Jawa Timur',
+    image: '/images/samples/Anggur.jpg',
     result: {
-      commodityName: 'Kakao Single-Origin Berau (Fermented Nibs)',
+      commodityName: 'Anggur Merah Premium (Red Globe)',
       grade: 'AAA',
-      gradeTitle: 'Super Premium Export Grade (EU Standard)',
-      score: 96,
-      ripenessPercent: 95,
-      brixValue: '18.5Â° Brix',
-      defectRatePercent: 0.8,
-      moisturePercent: 6.5,
-      marketPriceEst: 'Rp 280.000 / kg',
-      priceDelta: '+22% di atas rata-rata pasar lokal',
+      gradeTitle: 'Super Premium Fresh Fruit Grade',
+      score: 95,
+      ripenessPercent: 93,
+      brixValue: '19.2° Brix',
+      defectRatePercent: 0.5,
+      moisturePercent: 81.0,
+      marketPriceEst: 'Rp 85.000 / kg',
+      priceDelta: '+20% di atas rata-rata pasar lokal',
       suggestedBuyers: [
-        'Artisan Chocolatier Jepang (Tokyo)',
-        'Pastry Boutique Prancis (Paris)',
+        'Supermarket Modern Premium Jakarta',
+        'Distributor Buah Segar Internasional',
         'Flantara Escrow B2B Buyer'
       ],
       sensoryProfile: [
-        { label: 'Red Fruit Acidity', score: 92 },
-        { label: 'Nutty & Caramel Aroma', score: 88 },
-        { label: 'Fermentation Level', score: 96 },
-        { label: 'Bittersweet Balance', score: 90 }
-      ],
-      defectsDetected: [
-        { name: 'Cacat Permukaan (Blemish)', severity: 'low', area: '< 1%' },
-        { name: 'Jamur / Mold Index', severity: 'low', area: '0.0%' }
-      ],
-      postHarvestAdvice: [
-        'Pertahankan kelembaban ruangan di bawah 65% RH selama pengemasan vacuum bag.',
-        'Sertakan hasil pemindaian ini pada dokumen pengapalan ekspor untuk mengklaim klaim garansi Grade AAA.',
-        'Gunakan wadah karung goni berlapis GrainPro untuk pengiriman laut.'
-      ],
-      trustScoreBonus: 15,
-      imagePreview: '/images/samples/cacao-berau.png'
-    }
-  },
-  {
-    id: 'vanilla-alor',
-    name: 'Vanili Planifolia Gourmet Alor',
-    origin: 'Pulau Alor, NTT',
-    image: '/images/collections/gala-cake.png',
-    result: {
-      commodityName: 'Vanili Planifolia Gourmet (Black Pods 18cm+)',
-      grade: 'AAA',
-      gradeTitle: 'Gourmet Pastry Grade (Extra Moisture 35%)',
-      score: 98,
-      ripenessPercent: 98,
-      brixValue: 'Vanillin 2.4%',
-      defectRatePercent: 0.2,
-      moisturePercent: 34.8,
-      marketPriceEst: 'Rp 4.250.000 / kg',
-      priceDelta: '+18% di atas indikasi pasar nasional',
-      suggestedBuyers: [
-        'Executive Pastry Chef Hotel Bintang 5',
-        'Distributor Gourmet Ingredient Swiss',
-        'Eksportir Rempah Mewah Singapura'
-      ],
-      sensoryProfile: [
-        { label: 'Vanillin Concentration', score: 98 },
-        { label: 'Butterscotch Aroma', score: 95 },
-        { label: 'Pod Suppleness & Oiliness', score: 97 },
+        { label: 'Sweetness Index', score: 94 },
+        { label: 'Skin Firmness', score: 91 },
+        { label: 'Juice Content', score: 93 },
         { label: 'Color Uniformity', score: 96 }
       ],
       defectsDetected: [
-        { name: 'Kekeringan Ujung (Tip Split)', severity: 'low', area: '0.2%' }
+        { name: 'Bercak Kulit Minor (Skin Spot)', severity: 'low', area: '< 0.5%' }
       ],
       postHarvestAdvice: [
-        'Bungkus polong dalam kertas minyak khusus sebelum dimasukkan ke dalam kotak kayu cedar.',
-        'Hindari paparan sinar matahari langsung setelah curing selesai untuk menjaga minyak atsiri.'
-      ],
-      trustScoreBonus: 20,
-      imagePreview: '/images/collections/gala-cake.png'
-    }
-  },
-  {
-    id: 'chili-toraja',
-    name: 'Cabai Katokkon Organik Toraja',
-    origin: 'Toraja Utara, Sulawesi Selatan',
-    image: '/images/collections/chili-party.png',
-    result: {
-      commodityName: 'Cabai Katokkon High-Heat Fresh',
-      grade: 'AA',
-      gradeTitle: 'High Heat & Floral Specialty Grade',
-      score: 91,
-      ripenessPercent: 92,
-      brixValue: '210.000 SHU',
-      defectRatePercent: 1.5,
-      moisturePercent: 82.0,
-      marketPriceEst: 'Rp 195.000 / kg',
-      priceDelta: '+15% di atas pasaran Makassar',
-      suggestedBuyers: [
-        'Industri Ekstrak Capsaicin & Bumbu Premium',
-        'Restoran Horeka Kuliner Nusantara',
-        'Pembeli Grosir Pasar Olahan Pedas'
-      ],
-      sensoryProfile: [
-        { label: 'Capsaicin Heat Index', score: 94 },
-        { label: 'Floral Citrus Notes', score: 89 },
-        { label: 'Skin Firmness', score: 90 },
-        { label: 'Color Intensity (Red Index)', score: 92 }
-      ],
-      defectsDetected: [
-        { name: 'Bintik Hitam Daun (Sunspot)', severity: 'low', area: '1.2%' }
-      ],
-      postHarvestAdvice: [
-        'Simpan pada suhu cold storage 8Â°C - 10Â°C untuk mempertahankan kerenyahan hingga 14 hari.',
-        'Lakukan sortir ulang pada buah bercak sebelum dikemas dalam keranjang ventilasi udara.'
-      ],
-      trustScoreBonus: 10,
-      imagePreview: '/images/collections/chili-party.png'
-    }
-  },
-  {
-    id: 'manggis-purwakarta',
-    name: 'Manggis Wanayasa Purwakarta',
-    origin: 'Purwakarta, Jawa Barat',
-    image: '/images/collections/summer-fest.png',
-    result: {
-      commodityName: 'Manggis Wanayasa Super Export (Purwakarta)',
-      grade: 'AAA',
-      gradeTitle: 'Fresh Fruit Export Grade (China & Middle East Standard)',
-      score: 95,
-      ripenessPercent: 90,
-      brixValue: '17.8Â° Brix',
-      defectRatePercent: 0.5,
-      moisturePercent: 86.0,
-      marketPriceEst: 'Rp 98.000 / kg',
-      priceDelta: '+25% dibanding pasar buah lokal',
-      suggestedBuyers: [
-        'Importir Buah Segar Guangzhou (China)',
-        'Ritel Supermarket Modern Jakarta',
-        'Katering Penerbangan Internasional'
-      ],
-      sensoryProfile: [
-        { label: 'Flesh Snow Whiteness', score: 97 },
-        { label: 'Sweet-Sour Balanced Juice', score: 94 },
-        { label: 'Calyx Freshness (Ketiak Hijau)', score: 95 },
-        { label: 'Pericarp Hardness', score: 93 }
-      ],
-      defectsDetected: [
-        { name: 'Getah Kuning (Yellow Latex)', severity: 'low', area: '0.3%' }
-      ],
-      postHarvestAdvice: [
-        'Bersihkan mahkota calyx dari debu tanah dengan blower udara bersih sebelum packing.',
-        'Gunakan kantong plastik berbahan MAP (Modified Atmosphere Packaging) untuk mencegah pembusukan.'
+        'Simpan pada suhu 0°C - 2°C dengan kelembaban 90-95% untuk memperpanjang masa simpan hingga 8 minggu.',
+        'Hindari pencucian sebelum penyimpanan untuk menjaga lapisan lilin alami buah.'
       ],
       trustScoreBonus: 15,
-      imagePreview: '/images/collections/summer-fest.png'
+      imagePreview: '/images/samples/Anggur.jpg'
+    }
+  },
+  {
+    id: 'apel',
+    name: 'Apel Malang Premium',
+    origin: 'Batu, Jawa Timur',
+    image: '/images/samples/Apel.jpg',
+    result: {
+      commodityName: 'Apel Malang Merah (Anna Variety)',
+      grade: 'AA',
+      gradeTitle: 'Premium Domestic Fresh Grade',
+      score: 89,
+      ripenessPercent: 88,
+      brixValue: '14.5° Brix',
+      defectRatePercent: 1.2,
+      moisturePercent: 84.0,
+      marketPriceEst: 'Rp 45.000 / kg',
+      priceDelta: '+12% di atas harga pasar Malang',
+      suggestedBuyers: [
+        'Ritel Supermarket Modern Jawa Timur',
+        'Industri Jus Buah Premium',
+        'Katering Hotel Bintang 4-5'
+      ],
+      sensoryProfile: [
+        { label: 'Crunchiness', score: 87 },
+        { label: 'Sweet-Tart Balance', score: 85 },
+        { label: 'Aroma Freshness', score: 90 },
+        { label: 'Skin Color Intensity', score: 88 }
+      ],
+      defectsDetected: [
+        { name: 'Memar Ringan (Bruise)', severity: 'low', area: '1.0%' },
+        { name: 'Bercak Kecil (Minor Spot)', severity: 'low', area: '0.2%' }
+      ],
+      postHarvestAdvice: [
+        'Lakukan pre-cooling segera setelah panen untuk menjaga tekstur renyah.',
+        'Gunakan kemasan berlubang ventilasi untuk sirkulasi udara optimal selama distribusi.'
+      ],
+      trustScoreBonus: 10,
+      imagePreview: '/images/samples/Apel.jpg'
+    }
+  },
+  {
+    id: 'pisang',
+    name: 'Pisang Cavendish Ekspor',
+    origin: 'Lampung, Sumatera Selatan',
+    image: '/images/samples/Pisang.jpg',
+    result: {
+      commodityName: 'Pisang Cavendish Super (Export Quality)',
+      grade: 'AAA',
+      gradeTitle: 'Export Grade (Japan & Middle East Standard)',
+      score: 94,
+      ripenessPercent: 75,
+      brixValue: '16.8° Brix',
+      defectRatePercent: 0.8,
+      moisturePercent: 74.5,
+      marketPriceEst: 'Rp 32.000 / kg',
+      priceDelta: '+28% di atas harga pasaran lokal',
+      suggestedBuyers: [
+        'Importir Buah Segar Jepang (Tokyo)',
+        'Distributor Supermarket Dubai',
+        'Eksportir Buah Tropis Nasional'
+      ],
+      sensoryProfile: [
+        { label: 'Sweetness Development', score: 92 },
+        { label: 'Flesh Firmness', score: 95 },
+        { label: 'Peel Color Uniformity', score: 93 },
+        { label: 'Aroma Maturity', score: 88 }
+      ],
+      defectsDetected: [
+        { name: 'Goresan Kulit Tipis (Surface Scratch)', severity: 'low', area: '0.5%' }
+      ],
+      postHarvestAdvice: [
+        'Panen pada tingkat kematangan 75% (warna hijau-kuning) untuk daya tahan pengiriman laut.',
+        'Gunakan kemasan karton berlapis etilen absorber untuk mengontrol pematangan selama transit.'
+      ],
+      trustScoreBonus: 15,
+      imagePreview: '/images/samples/Pisang.jpg'
+    }
+  },
+  {
+    id: 'stroberi',
+    name: 'Stroberi Organik Lembang',
+    origin: 'Lembang, Jawa Barat',
+    image: '/images/samples/Stroberi.jpg',
+    result: {
+      commodityName: 'Stroberi Organik Lembang (Festival Variety)',
+      grade: 'AAA',
+      gradeTitle: 'Premium Organic Gourmet Grade',
+      score: 97,
+      ripenessPercent: 96,
+      brixValue: '11.2° Brix',
+      defectRatePercent: 0.3,
+      moisturePercent: 91.0,
+      marketPriceEst: 'Rp 120.000 / kg',
+      priceDelta: '+30% di atas harga pasar buah Bandung',
+      suggestedBuyers: [
+        'Pastry Chef Hotel Bintang 5 Jakarta',
+        'Toko Kue & Dessert Premium',
+        'Distributor Horeka Buah Segar'
+      ],
+      sensoryProfile: [
+        { label: 'Sweetness & Aroma', score: 96 },
+        { label: 'Juiciness', score: 95 },
+        { label: 'Color Vibrancy (Red Index)', score: 98 },
+        { label: 'Flesh Firmness', score: 93 }
+      ],
+      defectsDetected: [
+        { name: 'Jamur Permukaan (Botrytis)', severity: 'low', area: '0.1%' }
+      ],
+      postHarvestAdvice: [
+        'Simpan pada suhu 1°C - 4°C dan jangan dicuci sebelum siap dikonsumsi.',
+        'Kemas dalam wadah clamshell berlubang untuk menjaga ventilasi dan mencegah kelembaban berlebih.'
+      ],
+      trustScoreBonus: 20,
+      imagePreview: '/images/samples/Stroberi.jpg'
     }
   }
 ];
+
 
 export default function QualityScannerPage() {
   const [inputMode, setInputMode] = useState<'camera' | 'upload' | 'preset'>('camera');
@@ -196,7 +196,7 @@ export default function QualityScannerPage() {
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('cacao-berau');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('anggur');
   
   // Scanning State
   const [isScanning, setIsScanning] = useState(false);
@@ -205,6 +205,17 @@ export default function QualityScannerPage() {
   
   // Result Output State
   const [analysisResult, setAnalysisResult] = useState<QualityAnalysisResult | null>(null);
+
+  // Cropper State
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+  const [originalImageForCrop, setOriginalImageForCrop] = useState<string | null>(null);
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
+  const [baseDimensions, setBaseDimensions] = useState({ w: 400, h: 300 });
+  const [isCroppingImage, setIsCroppingImage] = useState(false);
+
+  const isDraggingRef = useRef(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
 
   const activeStreamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -305,11 +316,113 @@ export default function QualityScannerPage() {
       const reader = new FileReader();
       reader.onload = (event) => {
         const resultUrl = event.target?.result as string;
-        setUploadedImage(resultUrl);
-        runAIScanningProcess(resultUrl);
+        setOriginalImageForCrop(resultUrl);
+        setIsCropModalOpen(true);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  // Image crop setup effect
+  useEffect(() => {
+    if (!originalImageForCrop) return;
+    const img = new window.Image();
+    img.onload = () => {
+      const wOrig = img.naturalWidth;
+      const hOrig = img.naturalHeight;
+      const imgRatio = wOrig / hOrig;
+      const targetRatio = 4 / 3;
+
+      let w = 400;
+      let h = 300;
+
+      if (imgRatio > targetRatio) {
+        h = 300;
+        w = 300 * imgRatio;
+      } else {
+        w = 400;
+        h = 400 / imgRatio;
+      }
+      setBaseDimensions({ w, h });
+      setCropZoom(1);
+      setCropOffset({ x: 0, y: 0 });
+    };
+    img.src = originalImageForCrop;
+  }, [originalImageForCrop]);
+
+  const handleCropMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    isDraggingRef.current = true;
+    dragStartRef.current = {
+      x: e.clientX - cropOffset.x,
+      y: e.clientY - cropOffset.y,
+    };
+  };
+
+  const handleCropMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    setCropOffset({
+      x: e.clientX - dragStartRef.current.x,
+      y: e.clientY - dragStartRef.current.y,
+    });
+  };
+
+  const handleCropMouseUpOrLeave = () => {
+    isDraggingRef.current = false;
+  };
+
+  const handleCropTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    isDraggingRef.current = true;
+    dragStartRef.current = {
+      x: e.touches[0].clientX - cropOffset.x,
+      y: e.touches[0].clientY - cropOffset.y,
+    };
+  };
+
+  const handleCropTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current || e.touches.length !== 1) return;
+    setCropOffset({
+      x: e.touches[0].clientX - dragStartRef.current.x,
+      y: e.touches[0].clientY - dragStartRef.current.y,
+    });
+  };
+
+  const handleCropTouchEnd = () => {
+    isDraggingRef.current = false;
+  };
+
+  const handleCropComplete = () => {
+    if (!originalImageForCrop) return;
+    setIsCroppingImage(true);
+
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        // Clear background
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 800, 600);
+
+        const scaleRatio = 800 / 400;
+        const dw = baseDimensions.w * cropZoom * scaleRatio;
+        const dh = baseDimensions.h * cropZoom * scaleRatio;
+        const dx = (800 / 2) + (cropOffset.x * scaleRatio) - (dw / 2);
+        const dy = (600 / 2) + (cropOffset.y * scaleRatio) - (dh / 2);
+
+        ctx.drawImage(img, dx, dy, dw, dh);
+
+        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        setUploadedImage(croppedDataUrl);
+        setIsCropModalOpen(false);
+        runAIScanningProcess(croppedDataUrl);
+      }
+      setIsCroppingImage(false);
+    };
+    img.src = originalImageForCrop;
   };
 
   // Select Sample Preset
@@ -733,6 +846,162 @@ export default function QualityScannerPage() {
           </AnimatePresence>
         </div>
       </div>
+      {/* ── IMAGE CROP MODAL ─────────────────────────────────── */}
+      {isCropModalOpen && originalImageForCrop && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop with Blur */}
+          <div 
+            className="absolute inset-0 bg-coffee-dark/85 backdrop-blur-md"
+            onClick={() => !isCroppingImage && setIsCropModalOpen(false)}
+          />
+
+          {/* Modal Container */}
+          <div className="relative w-full max-w-lg bg-cream-base rounded-3xl shadow-2xl overflow-hidden border border-border-subtle z-10 flex flex-col">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-5 border-b border-border-subtle bg-cream-surface bg-cream-surface/90">
+              <div className="flex items-center gap-2">
+                <Scan size={18} className="text-terracotta" />
+                <h3 className="font-serif text-lg font-bold text-coffee-dark">Sesuaikan Ukuran Gambar</h3>
+              </div>
+              <button 
+                onClick={() => !isCroppingImage && setIsCropModalOpen(false)}
+                className="p-1.5 text-coffee-text/60 hover:text-terracotta transition-colors rounded-full hover:bg-terracotta/10"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Content / Cropper Viewport */}
+            <div className="p-6 flex flex-col items-center justify-center bg-coffee-dark/5 select-none">
+              <p className="text-xs text-coffee-text/60 mb-4 text-center max-w-sm">
+                Geser gambar dengan mouse/jari Anda, dan gunakan slider di bawah untuk menyesuaikan zoom agar pas dengan bingkai.
+              </p>
+
+              {/* Viewport Frame (4:3 ratio) */}
+              <div 
+                className="w-full max-w-[400px] aspect-[4/3] bg-black rounded-2xl overflow-hidden relative border-4 border-white shadow-inner cursor-move touch-none"
+                onMouseDown={handleCropMouseDown}
+                onMouseMove={handleCropMouseMove}
+                onMouseUp={handleCropMouseUpOrLeave}
+                onMouseLeave={handleCropMouseUpOrLeave}
+                onTouchStart={handleCropTouchStart}
+                onTouchMove={handleCropTouchMove}
+                onTouchEnd={handleCropTouchEnd}
+              >
+                {/* Image under viewport */}
+                <img
+                  src={originalImageForCrop}
+                  alt="Crop Preview"
+                  draggable={false}
+                  style={{
+                    position: 'absolute',
+                    width: `${baseDimensions.w}px`,
+                    height: `${baseDimensions.h}px`,
+                    left: '50%',
+                    top: '50%',
+                    transform: `translate(-50%, -50%) translate(${cropOffset.x}px, ${cropOffset.y}px) scale(${cropZoom})`,
+                    transformOrigin: 'center center',
+                    cursor: 'move',
+                    userSelect: 'none',
+                    maxWidth: 'none',
+                  }}
+                />
+
+                {/* Viewfinder Overlay Guidelines */}
+                <div className="absolute inset-0 pointer-events-none border border-white/30 rounded-xl flex items-center justify-center">
+                  <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
+                    <div className="border-r border-b border-white/20" />
+                    <div className="border-r border-b border-white/20" />
+                    <div className="border-b border-white/20" />
+                    <div className="border-r border-b border-white/20" />
+                    <div className="border-r border-b border-white/20" />
+                    <div className="border-b border-white/20" />
+                    <div className="border-r border-white/20" />
+                    <div className="border-r border-white/20" />
+                    <div />
+                  </div>
+                  {/* Grid corners */}
+                  <div className="absolute -top-0.5 -left-0.5 w-4 h-4 border-t-2 border-l-2 border-gold" />
+                  <div className="absolute -top-0.5 -right-0.5 w-4 h-4 border-t-2 border-r-2 border-gold" />
+                  <div className="absolute -bottom-0.5 -left-0.5 w-4 h-4 border-b-2 border-l-2 border-gold" />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 border-b-2 border-r-2 border-gold" />
+                </div>
+              </div>
+
+              {/* Zoom Controls */}
+              <div className="w-full max-w-[400px] mt-6 space-y-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-coffee-dark">
+                  <span>Perbesar/Kecil (Zoom)</span>
+                  <span className="font-mono text-terracotta bg-terracotta/10 px-2.5 py-0.5 rounded-full">
+                    {cropZoom.toFixed(2)}x
+                  </span>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setCropZoom(z => Math.max(1, z - 0.1))}
+                    className="w-8 h-8 rounded-lg bg-cream-surface hover:bg-cream-base border border-border-subtle flex items-center justify-center font-bold text-coffee-dark hover:text-terracotta transition-colors shadow-sm"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="range"
+                    min="1"
+                    max="3"
+                    step="0.01"
+                    value={cropZoom}
+                    onChange={(e) => setCropZoom(parseFloat(e.target.value))}
+                    className="flex-1 accent-terracotta h-1.5 bg-border-medium rounded-lg appearance-none cursor-pointer"
+                  />
+                  <button
+                    onClick={() => setCropZoom(z => Math.min(3, z + 0.1))}
+                    className="w-8 h-8 rounded-lg bg-cream-surface hover:bg-cream-base border border-border-subtle flex items-center justify-center font-bold text-coffee-dark hover:text-terracotta transition-colors shadow-sm"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <div className="flex justify-between items-center pt-2">
+                  <button
+                    onClick={() => {
+                      setCropZoom(1);
+                      setCropOffset({ x: 0, y: 0 });
+                    }}
+                    className="text-xs font-semibold text-coffee-text/50 hover:text-terracotta transition-colors"
+                  >
+                    Reset Posisi & Zoom
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-5 border-t border-border-subtle bg-cream-surface flex gap-3">
+              <button
+                onClick={() => setIsCropModalOpen(false)}
+                disabled={isCroppingImage}
+                className="flex-1 py-3 rounded-xl border border-border-medium text-coffee-dark font-semibold text-xs hover:bg-cream-base transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleCropComplete}
+                disabled={isCroppingImage}
+                className="flex-1 py-3 rounded-xl bg-cta-primary text-cream-base font-bold text-xs hover:bg-cta-primary-hover shadow-md transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                {isCroppingImage ? (
+                  <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                ) : (
+                  <>
+                    <Sparkles size={14} className="text-gold animate-pulse" />
+                    <span>Selesai & Pindai AI</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

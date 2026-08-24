@@ -16,8 +16,6 @@ import {
   Grid,
   X,
   TrendingUp,
-  BarChart3,
-  CloudSun,
   Award,
   Layers,
   ChevronRight,
@@ -71,8 +69,6 @@ export function BottomTabBar() {
   const publicExtraMenus: ExtraMenuItem[] = [
     { href: '/farmers', label: 'Direktori Petani Teruji', desc: 'Profil & sertifikasi kelayakan petani', icon: Award },
     { href: '/pre-order', label: 'Pre-Order Panen', desc: 'Pesan langsung komoditas sebelum panen', icon: Layers, badge: 'BARU', badgeColor: 'bg-emerald-600' },
-    { href: '/tools/weather', label: 'Presisi Cuaca BMKG', desc: 'Prakiraan BMKG & kalender penjemuran', icon: CloudSun },
-    { href: '/tools/benchmark', label: 'Benchmark Harga Wajar', desc: 'Kalkulator harga ekspor transparan', icon: BarChart3 },
     { href: '/tools/radar', label: 'Radar Tren Pasar Global', desc: 'Analisis permintaan pasar ekspor', icon: Globe2 },
     { href: '/about', label: 'Tentang Flantara', desc: 'Visi ekspor komoditas berkelanjutan', icon: Info },
     { href: '/auth/login', label: 'Masuk / Daftar Akun', desc: 'Akses portal Petani atau Pembeli', icon: User },
@@ -83,17 +79,12 @@ export function BottomTabBar() {
     { href: '/farmer/export-readiness', label: 'Kesiapan & Dokumen Ekspor', desc: 'Verifikasi Phytosanitary & Sertifikat', icon: Globe2 },
     { href: '/komoditas', label: 'Katalog Komoditas Ekspor', desc: 'Pantau harga & pergerakan komoditas ekspor', icon: TrendingUp, badge: 'HOT', badgeColor: 'bg-red-500' },
     { href: '/farmer/products/new', label: 'Tambah Produk Baru', desc: 'Daftarkan komoditas hasil panen baru', icon: Plus, badge: 'UTAMA', badgeColor: 'bg-emerald-600' },
-    { href: '/tools/weather', label: 'Presisi Cuaca BMKG', desc: 'Prakiraan BMKG & kalender penjemuran', icon: CloudSun },
-    { href: '/tools/benchmark', label: 'Benchmark Harga Wajar', desc: 'Kalkulator harga ekspor transparan', icon: BarChart3 },
   ];
 
   const buyerExtraMenus: ExtraMenuItem[] = [
     { href: '/komoditas', label: 'Direktori Komoditas Ekspor', desc: 'Pantau tren & kategori produk unggulan', icon: TrendingUp, badge: 'HOT', badgeColor: 'bg-red-500' },
     { href: '/farmers', label: 'Direktori Petani Terverifikasi', desc: 'Kontak & sertifikasi asal lahan', icon: Award },
     { href: '/pre-order', label: 'Buka Pre-Order Sourcing', desc: 'Kontrak panen eksklusif langsung', icon: Layers },
-    { href: '/tools/radar', label: 'Radar Tren Pasar Global', desc: 'Analisis permintaan pasar internasional', icon: Globe2 },
-    { href: '/tools/benchmark', label: 'Benchmark Harga Wajar', desc: 'Kalkulator harga acuan ekspor', icon: BarChart3 },
-    { href: '/tools/weather', label: 'Presisi Cuaca & Panen', desc: 'Pantau cuaca wilayah perkebunan', icon: CloudSun },
   ];
 
   const activeTabs = isFarmer ? farmerTabs : isBuyer ? buyerTabs : publicTabs;

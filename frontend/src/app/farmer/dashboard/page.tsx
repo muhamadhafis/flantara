@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight, Edit2, Trash2, Camera, CloudSun, BarChart3 } from 'lucide-react';
+import { Package, Globe2, Award, Plus, Sparkles, CheckCircle2, ArrowRight, Edit2, Trash2, Camera } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
@@ -134,20 +134,6 @@ export default function FarmerDashboardPage() {
           >
             <Sparkles size={13} className="text-gold" />
             AI Story
-          </Link>
-          <Link
-            href="/tools/weather"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
-          >
-            <CloudSun size={13} className="text-terracotta" />
-            Cuaca BMKG
-          </Link>
-          <Link
-            href="/tools/benchmark"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream-surface border border-border-medium text-coffee-dark font-medium text-xs hover:border-terracotta transition-colors"
-          >
-            <BarChart3 size={13} className="text-terracotta" />
-            Benchmark Harga
           </Link>
           <Link
             href="/farmer/export-readiness"

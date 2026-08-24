@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Product } from '@/types';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
@@ -103,6 +103,19 @@ export function ProductCard({ product, className, variant = 'default' }: Product
             harvestDate={product.harvestDate}
             isLimited={product.stock < 20}
           />
+
+          {/* Lab Test Link */}
+          <div className="mt-2.5" onClick={(e) => e.stopPropagation()}>
+            <a
+              href={product.labTestLink || 'https://drive.google.com/file/d/19THCRmmjw3t0XAXZTczsVe8Wk4LYTk2I/view?usp=sharing'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded hover:bg-emerald-100 transition-colors"
+            >
+              <FileText size={10} />
+              Hasil Uji Lab
+            </a>
+          </div>
 
           {/* Price & CTA */}
           <div className="flex items-end justify-between mt-3 pt-3 border-t border-border-subtle">

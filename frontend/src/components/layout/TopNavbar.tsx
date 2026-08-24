@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Globe, User, Plus, Sparkles, ShieldCheck, ArrowRight, LogOut, Package, ShoppingBag, CloudSun, BarChart3, TrendingUp } from 'lucide-react';
+import { Search, Globe, User, Plus, Sparkles, ShieldCheck, ArrowRight, LogOut, Package, ShoppingBag, TrendingUp } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/components/LocaleProvider';
@@ -21,8 +21,6 @@ export function TopNavbar() {
     { href: '/explore', label: strings.nav.explore },
     { href: '/farmers', label: strings.nav.farmers },
     { href: '/komoditas', label: strings.nav.spotlights },
-    { href: '/tools/weather', label: 'Cuaca BMKG' },
-    { href: '/tools/benchmark', label: 'Benchmark' },
     { href: '/about', label: strings.nav.about },
   ];
 
@@ -32,8 +30,6 @@ export function TopNavbar() {
     { href: '/farmer/products', label: 'Produk' },
     { href: '/farmer/story', label: 'AI Story' },
     { href: '/farmer/export-readiness', label: 'Ekspor' },
-    { href: '/tools/weather', label: 'Cuaca' },
-    { href: '/tools/benchmark', label: 'Benchmark' },
   ];
 
   const buyerNavLinks = [
@@ -41,8 +37,6 @@ export function TopNavbar() {
     { href: '/buyer/orders', label: 'Pesanan Saya' },
     { href: '/explore', label: strings.nav.buyerExplore },
     { href: '/komoditas', label: 'Komoditas' },
-    { href: '/tools/radar', label: 'Radar Tren' },
-    { href: '/tools/benchmark', label: 'Benchmark' },
   ];
 
   const isFarmerPath = pathname.startsWith('/farmer/') || pathname === '/farmer';

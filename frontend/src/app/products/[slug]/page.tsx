@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { MapPin, ArrowLeft, MessageCircle, Lock, Package, Star, Eye, TrendingUp, CheckCircle, Circle, Sparkles, X, ShoppingCart } from 'lucide-react';
+import { MapPin, ArrowLeft, MessageCircle, Lock, Package, Star, Eye, TrendingUp, CheckCircle, Circle, Sparkles, X, ShoppingCart, FileText, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TrustBadge } from '@/components/farmer/TrustBadge';
@@ -306,6 +306,16 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 <MessageCircle size={18} />
                 Tanya Petani
               </button>
+
+              <a
+                href={product.labTestLink || 'https://drive.google.com/file/d/19THCRmmjw3t0XAXZTczsVe8Wk4LYTk2I/view?usp=sharing'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-emerald-600/30 text-emerald-800 font-bold text-sm hover:border-emerald-600 hover:text-emerald-950 transition-colors bg-emerald-50/50 shadow-sm"
+              >
+                <FileText size={18} className="text-emerald-600" />
+                Sertifikat Hasil Uji Lab
+              </a>
             </div>
           </motion.div>
         </div>
@@ -340,12 +350,25 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 { label: 'Farm', value: product.farmer.farmName },
                 { label: 'Commodity', value: product.category?.name || 'Komoditas' },
                 { label: 'Harvest Period', value: product.harvestDate ? new Date(product.harvestDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Year-round' },
+                {
+                  label: 'Lab Certificate',
+                  value: (
+                    <a
+                      href={product.labTestLink || 'https://drive.google.com/file/d/19THCRmmjw3t0XAXZTczsVe8Wk4LYTk2I/view?usp=sharing'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-700 font-semibold underline flex items-center gap-1 hover:text-emerald-800 transition-colors"
+                    >
+                      Lihat Hasil Uji Lab <ExternalLink size={12} />
+                    </a>
+                  ),
+                },
               ].map((item) => (
                 <div key={item.label} className="flex items-start gap-3 py-3 border-b border-border-subtle last:border-0">
                   <span className="text-xs font-medium text-coffee-text/40 uppercase tracking-wider w-32 flex-shrink-0">
                     {item.label}
                   </span>
-                  <span className="text-sm text-coffee-text">{item.value}</span>
+                  <span className="text-sm text-coffee-text">{item.value as any}</span>
                 </div>
               ))}
             </div>

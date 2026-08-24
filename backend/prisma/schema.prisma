@@ -90,6 +90,7 @@ model Product {
   status      ProductStatus   @default(AVAILABLE)
   harvestDate DateTime?
   isTrending  Boolean         @default(false)
+  labTestLink String?         @default("https://drive.google.com/file/d/19THCRmmjw3t0XAXZTczsVe8Wk4LYTk2I/view?usp=sharing")
   transactions Transaction[]
   reviews     Review[]
   views       ProductView[]

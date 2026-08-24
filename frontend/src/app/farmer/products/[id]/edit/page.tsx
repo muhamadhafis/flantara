@@ -23,6 +23,7 @@ export default function EditProductPage() {
   const [stock, setStock] = useState('100');
   const [status, setStatus] = useState<ProductStatus>(ProductStatus.AVAILABLE);
   const [description, setDescription] = useState('');
+  const [labTestLink, setLabTestLink] = useState('');
   
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
@@ -50,6 +51,7 @@ export default function EditProductPage() {
         setStock(p.stock.toString());
         setStatus(p.status as ProductStatus);
         setDescription(p.description || '');
+        setLabTestLink(p.labTestLink || '');
       } else {
         setError('Failed to load product details.');
       }
@@ -75,6 +77,7 @@ export default function EditProductPage() {
       unit,
       stock: Number(stock),
       status,
+      labTestLink: labTestLink || '',
     });
 
     if (response.success && response.data) {
@@ -216,6 +219,19 @@ export default function EditProductPage() {
               value={stock}
               onChange={(e) => setStock(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-coffee-text/70 mb-1">
+              Link Sertifikat Hasil Uji Lab Produk
+            </label>
+            <input
+              type="url"
+              value={labTestLink}
+              onChange={(e) => setLabTestLink(e.target.value)}
+              placeholder="Contoh: https://drive.google.com/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none focus:border-terracotta"
             />
           </div>
 

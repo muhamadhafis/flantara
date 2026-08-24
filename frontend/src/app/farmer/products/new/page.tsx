@@ -20,6 +20,7 @@ export default function NewProductPage() {
   const [stock, setStock] = useState('100');
   const [status, setStatus] = useState<ProductStatus>(ProductStatus.AVAILABLE);
   const [description, setDescription] = useState('');
+  const [labTestLink, setLabTestLink] = useState('https://drive.google.com/file/d/19THCRmmjw3t0XAXZTczsVe8Wk4LYTk2I/view?usp=sharing');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -49,6 +50,7 @@ export default function NewProductPage() {
       stock: Number(stock),
       status,
       images: [],
+      labTestLink: labTestLink || undefined,
     });
 
     if (response.success && response.data) {
@@ -182,6 +184,19 @@ export default function NewProductPage() {
               value={stock}
               onChange={(e) => setStock(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-coffee-text/70 mb-1">
+              Link Sertifikat Hasil Uji Lab Produk
+            </label>
+            <input
+              type="url"
+              value={labTestLink}
+              onChange={(e) => setLabTestLink(e.target.value)}
+              placeholder="Contoh: https://drive.google.com/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-cream-base text-sm text-coffee-text focus:outline-none focus:border-terracotta"
             />
           </div>
 

@@ -25,6 +25,7 @@ export class ProductService {
         images: input.images || [],
         status: input.status as any,
         harvestDate: input.harvestDate ? new Date(input.harvestDate) : null,
+        labTestLink: input.labTestLink || null,
       },
       include: {
         category: true,
@@ -123,6 +124,7 @@ export class ProductService {
         price: input.price !== undefined ? input.price : undefined,
         stock: input.stock !== undefined ? input.stock : undefined,
         harvestDate: input.harvestDate ? new Date(input.harvestDate) : undefined,
+        labTestLink: input.labTestLink !== undefined ? input.labTestLink : undefined,
       },
       include: {
         category: true,

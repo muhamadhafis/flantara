@@ -87,6 +87,7 @@ export interface Product {
   status: ProductStatus;
   harvestDate?: string;
   isTrending?: boolean;
+  labTestLink?: string;
   _count?: {
     reviews: number;
     views: number;
