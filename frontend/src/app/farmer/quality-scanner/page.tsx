@@ -13,7 +13,7 @@ import { toast } from 'react-hot-toast';
 
 interface QualityAnalysisResult {
   commodityName: string;
-  grade: 'AAA' | 'AA' | 'A' | 'B';
+  grade: 'AAA' | 'AA' | 'A' | 'B' | 'REJECT';
   gradeTitle: string;
   score: number; // 0 - 100
   ripenessPercent: number; // 0 - 100
@@ -28,6 +28,8 @@ interface QualityAnalysisResult {
   postHarvestAdvice: string[];
   trustScoreBonus: number;
   imagePreview: string;
+  status?: string;
+  details?: { label: string; confidence: number }[];
 }
 
 const SAMPLE_PRESETS: { id: string; name: string; origin: string; image: string; result: QualityAnalysisResult }[] = [
@@ -42,7 +44,7 @@ const SAMPLE_PRESETS: { id: string; name: string; origin: string; image: string;
       gradeTitle: 'Super Premium Export Grade (EU Standard)',
       score: 96,
       ripenessPercent: 95,
-      brixValue: '18.5° Brix',
+      brixValue: '18.5Â° Brix',
       defectRatePercent: 0.8,
       moisturePercent: 6.5,
       marketPriceEst: 'Rp 280.000 / kg',
@@ -140,7 +142,7 @@ const SAMPLE_PRESETS: { id: string; name: string; origin: string; image: string;
         { name: 'Bintik Hitam Daun (Sunspot)', severity: 'low', area: '1.2%' }
       ],
       postHarvestAdvice: [
-        'Simpan pada suhu cold storage 8°C - 10°C untuk mempertahankan kerenyahan hingga 14 hari.',
+        'Simpan pada suhu cold storage 8Â°C - 10Â°C untuk mempertahankan kerenyahan hingga 14 hari.',
         'Lakukan sortir ulang pada buah bercak sebelum dikemas dalam keranjang ventilasi udara.'
       ],
       trustScoreBonus: 10,
@@ -158,7 +160,7 @@ const SAMPLE_PRESETS: { id: string; name: string; origin: string; image: string;
       gradeTitle: 'Fresh Fruit Export Grade (China & Middle East Standard)',
       score: 95,
       ripenessPercent: 90,
-      brixValue: '17.8° Brix',
+      brixValue: '17.8Â° Brix',
       defectRatePercent: 0.5,
       moisturePercent: 86.0,
       marketPriceEst: 'Rp 98.000 / kg',
@@ -291,7 +293,7 @@ export default function QualityScannerPage() {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg');
         setUploadedImage(dataUrl);
-        runAIScanningProcess(dataUrl, SAMPLE_PRESETS[0].result);
+        runAIScanningProcess(dataUrl);
       }
     }
   };
@@ -304,7 +306,7 @@ export default function QualityScannerPage() {
       reader.onload = (event) => {
         const resultUrl = event.target?.result as string;
         setUploadedImage(resultUrl);
-        runAIScanningProcess(resultUrl, SAMPLE_PRESETS[0].result);
+        runAIScanningProcess(resultUrl);
       };
       reader.readAsDataURL(file);
     }
@@ -315,11 +317,11 @@ export default function QualityScannerPage() {
     setSelectedPresetId(presetId);
     const preset = SAMPLE_PRESETS.find((p) => p.id === presetId) || SAMPLE_PRESETS[0];
     setUploadedImage(preset.image);
-    runAIScanningProcess(preset.image, preset.result);
+    runAIScanningProcess(preset.image);
   };
 
   // Simulated AI Laser Scanning Animation
-  const runAIScanningProcess = (imgUrl: string, targetResult: QualityAnalysisResult) => {
+  const runAIScanningProcess = async (imgUrl: string) => {
     setIsScanning(true);
     setScanProgress(0);
     setAnalysisResult(null);
@@ -327,28 +329,42 @@ export default function QualityScannerPage() {
     const logs = [
       'Menghubungkan ke Flantara Vision Engine...',
       'Mendeteksi area permukaan buah & blemish...',
-      'Menganalisis matriks kelembaban & indeks Brix...',
-      'Memeriksa integritas warna & tingkat kematangan...',
-      'Menghitung kecocokan standar ekspor EU & Asia...',
-      'Menyusun laporan kualitas final...'
+      'Memproses model YOLO...'
     ];
+    setScanLog(logs[0]);
 
-    let currentStep = 0;
-    const interval = setInterval(() => {
-      currentStep++;
-      const progressPercent = Math.min(100, Math.round((currentStep / logs.length) * 100));
-      setScanProgress(progressPercent);
-      setScanLog(logs[currentStep - 1] || logs[logs.length - 1]);
+    try {
+      setScanProgress(30);
+      const apiUrl = process.env.NEXT_PUBLIC_AI_SERVICE_URL || 'http://localhost:8000';
+      const res = await fetch(`${apiUrl}/farmer/quality-scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: imgUrl })
+      });
+      setScanProgress(70);
+      setScanLog(logs[2]);
+      
+      const data = await res.json();
+      setScanProgress(100);
+      
+      setTimeout(() => {
+        setIsScanning(false);
+        if (data.success) {
+          setAnalysisResult({ imagePreview: imgUrl, ...data.result });
+          if (data.result.grade === "REJECT") {
+             toast.error(`Gagal: ${data.result.status}`);
+          } else {
+             toast.success(`Pemindaian Selesai! Grade ${data.result.grade} terdeteksi.`, { icon: 'âœ¨' });
+          }
+        } else {
+          toast.error('Gagal memproses gambar');
+        }
+      }, 500);
 
-      if (currentStep >= logs.length) {
-        clearInterval(interval);
-        setTimeout(() => {
-          setIsScanning(false);
-          setAnalysisResult({ ...targetResult, imagePreview: imgUrl });
-          toast.success(`Pemindaian Selesai! Grade ${targetResult.grade} terdeteksi.`, { icon: '✨' });
-        }, 500);
-      }
-    }, 450);
+    } catch (err) {
+      setIsScanning(false);
+      toast.error('Terjadi kesalahan saat menghubungi server AI');
+    }
   };
 
   return (
@@ -420,13 +436,24 @@ export default function QualityScannerPage() {
             {/* 1. Live Camera Feed */}
             {inputMode === 'camera' && (
               <div className="relative w-full h-full bg-black flex items-center justify-center">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className="w-full h-full object-cover"
-                />
-                <canvas ref={canvasRef} className="hidden" />
+                {analysisResult?.imagePreview ? (
+                  <Image
+                    src={analysisResult.imagePreview}
+                    alt="Hasil Analisis"
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <>
+                    <video
+                      ref={videoRef}
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                    <canvas ref={canvasRef} className="hidden" />
+                  </>
+                )}
 
                 {/* Camera Fallback Error Message */}
                 {cameraError && (
@@ -457,7 +484,7 @@ export default function QualityScannerPage() {
               <div className="relative w-full h-full bg-coffee-dark flex items-center justify-center">
                 {uploadedImage ? (
                   <Image
-                    src={uploadedImage}
+                    src={analysisResult?.imagePreview || uploadedImage}
                     alt="Preview Panen"
                     fill
                     className="object-cover"
@@ -627,116 +654,62 @@ export default function QualityScannerPage() {
                   </div>
                 </div>
 
-                {/* 4 Core Indicators Metrics Grid */}
-                <div>
-                  <h4 className="text-xs font-bold text-coffee-text/50 uppercase tracking-wider mb-3">
-                    Matriks Indikator Kualitas
-                  </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    {/* Metric 1: Kematangan */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-border-subtle shadow-sm">
-                      <div className="flex items-center justify-between text-xs text-coffee-text/60 mb-1">
-                        <span>Kematangan</span>
-                        <span className="font-bold text-coffee-dark">{analysisResult.ripenessPercent}%</span>
-                      </div>
-                      <div className="w-full bg-cream-base rounded-full h-2 overflow-hidden border border-border-subtle">
-                        <div className="bg-green-600 h-full rounded-full" style={{ width: `${analysisResult.ripenessPercent}%` }} />
-                      </div>
-                      <span className="text-[10px] text-green-700 font-semibold block mt-1">Panen Optimum</span>
-                    </div>
-
-                    {/* Metric 2: Brix / Gula */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-border-subtle shadow-sm">
-                      <div className="flex items-center justify-between text-xs text-coffee-text/60 mb-1">
-                        <span>Indeks Brix / Aromatik</span>
-                      </div>
-                      <p className="text-sm font-bold text-coffee-dark">{analysisResult.brixValue}</p>
-                      <span className="text-[10px] text-terracotta font-semibold block mt-1">Kadar Manis Tinggi</span>
-                    </div>
-
-                    {/* Metric 3: Defect Rate */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-border-subtle shadow-sm">
-                      <div className="flex items-center justify-between text-xs text-coffee-text/60 mb-1">
-                        <span>Cacat Permukaan</span>
-                        <span className="font-bold text-coffee-dark">{analysisResult.defectRatePercent}%</span>
-                      </div>
-                      <div className="w-full bg-cream-base rounded-full h-2 overflow-hidden border border-border-subtle">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: `${analysisResult.defectRatePercent * 10}%` }} />
-                      </div>
-                      <span className="text-[10px] text-coffee-text/70 font-semibold block mt-1">Hampir Tanpa Cacah</span>
-                    </div>
-
-                    {/* Metric 4: Moisture */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-border-subtle shadow-sm">
-                      <div className="flex items-center justify-between text-xs text-coffee-text/60 mb-1">
-                        <span>Kadar Air (Moisture)</span>
-                      </div>
-                      <p className="text-sm font-bold text-coffee-dark">{analysisResult.moisturePercent}%</p>
-                      <span className="text-[10px] text-blue-600 font-semibold block mt-1">Siap Kemas Ekspor</span>
-                    </div>
+                {/* Quality Pass/Fail Status */}
+                <div className={`p-4 rounded-2xl border-2 flex items-center gap-4 ${analysisResult.grade === 'REJECT' ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
+                  <div className={`w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 ${analysisResult.grade === 'REJECT' ? 'bg-red-100' : 'bg-green-100'}`}>
+                    {analysisResult.grade === 'REJECT'
+                      ? <AlertTriangle size={28} className="text-red-500" />
+                      : <CheckCircle2 size={28} className="text-green-600" />
+                    }
+                  </div>
+                  <div>
+                    <p className={`text-base font-extrabold ${analysisResult.grade === 'REJECT' ? 'text-red-600' : 'text-green-700'}`}>
+                      {analysisResult.grade === 'REJECT' ? 'Tidak Memenuhi Kualifikasi' : 'Lolos Uji Kualitas'}
+                    </p>
+                    <p className="text-xs text-coffee-text/70 mt-0.5">{analysisResult.status}</p>
                   </div>
                 </div>
 
-                {/* Commercial Price Estimation & Buyer Matching */}
-                <div className="bg-gradient-to-br from-coffee-dark to-coffee-dark/95 text-cream-base p-4 rounded-2xl shadow-md space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-cream-base/70 font-semibold flex items-center gap-1">
-                      <TrendingUp size={14} className="text-gold" /> Est. Harga Pasar Flantara B2B
-                    </span>
-                    <span className="text-[10px] bg-terracotta/80 text-white font-bold px-2 py-0.5 rounded-full">
-                      {analysisResult.priceDelta}
-                    </span>
+                {/* Detection Detail from YOLO */}
+                {analysisResult.details && analysisResult.details.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-bold text-coffee-text/50 uppercase tracking-wider mb-3">
+                      Detail Deteksi AI (YOLO)
+                    </h4>
+                    <div className="space-y-2">
+                      {analysisResult.details!.map((d, i) => {
+                        const isRotten = d.label.toLowerCase().includes('rotten');
+                        return (
+                          <div key={i} className={`flex items-center justify-between px-3 py-2.5 rounded-xl border ${isRotten ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
+                            <div className="flex items-center gap-2">
+                              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isRotten ? 'bg-red-500' : 'bg-green-500'}`} />
+                              <span className="text-xs font-semibold text-coffee-dark capitalize">{d.label}</span>
+                            </div>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isRotten ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
+                              {(d.confidence * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <p className="font-serif text-2xl font-extrabold text-gold">{analysisResult.marketPriceEst}</p>
+                )}
 
-                  <div className="pt-2 border-t border-white/10">
-                    <p className="text-[11px] font-semibold text-cream-base/80 mb-1">Rekomendasi Pembeli Ideal:</p>
-                    <ul className="space-y-1 text-xs text-cream-base/70">
-                      {analysisResult.suggestedBuyers.map((buyer, idx) => (
-                        <li key={idx} className="flex items-center gap-1.5">
-                          <CheckCircle2 size={12} className="text-gold flex-shrink-0" /> {buyer}
-                        </li>
+                {/* Advice */}
+                {analysisResult.postHarvestAdvice && analysisResult.postHarvestAdvice.length > 0 && (
+                  <div className="bg-gold/10 border border-gold/30 p-4 rounded-2xl space-y-2">
+                    <h4 className="text-xs font-bold text-coffee-dark flex items-center gap-1.5">
+                      <Sparkles size={14} className="text-gold" /> Rekomendasi Tindakan
+                    </h4>
+                    <ul className="space-y-1 text-xs text-coffee-text/80 list-disc pl-4 leading-relaxed">
+                      {analysisResult.postHarvestAdvice.map((advice, i) => (
+                        <li key={i}>{advice}</li>
                       ))}
                     </ul>
                   </div>
-                </div>
+                )}
 
-                {/* Sensory Profile Bars */}
-                <div>
-                  <h4 className="text-xs font-bold text-coffee-text/50 uppercase tracking-wider mb-2">
-                    Profil Sensorik AI
-                  </h4>
-                  <div className="space-y-2">
-                    {analysisResult.sensoryProfile.map((s) => (
-                      <div key={s.label} className="text-xs">
-                        <div className="flex justify-between text-coffee-dark font-medium mb-0.5">
-                          <span>{s.label}</span>
-                          <span className="font-bold text-terracotta">{s.score}/100</span>
-                        </div>
-                        <div className="w-full bg-cream-base h-1.5 rounded-full overflow-hidden border border-border-subtle">
-                          <div className="bg-terracotta h-full rounded-full" style={{ width: `${s.score}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Post-Harvest Actionable Advice */}
-                <div className="bg-gold/10 border border-gold/30 p-4 rounded-2xl space-y-2">
-                  <h4 className="text-xs font-bold text-coffee-dark flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-gold" /> Panduan Pasca-Panen & Trust Score
-                  </h4>
-                  <ul className="space-y-1 text-xs text-coffee-text/80 list-disc pl-4 leading-relaxed">
-                    {analysisResult.postHarvestAdvice.map((advice, i) => (
-                      <li key={i}>{advice}</li>
-                    ))}
-                  </ul>
-                  <p className="text-[11px] font-semibold text-terracotta pt-1">
-                    🎁 Bonus +{analysisResult.trustScoreBonus} Poin Farmer Trust Score saat listing dipublikasikan!
-                  </p>
-                </div>
-
-                {/* Action Buttons */}
+                {/* Action Button */}
                 <div className="pt-2">
                   <Link
                     href="/farmer/products/new"
