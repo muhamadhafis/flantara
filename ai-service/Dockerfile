@@ -13,8 +13,8 @@ COPY requirements.txt .
 # Install CPU-only PyTorch first (much smaller than GPU version pulled by ultralytics)
 RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt && \
-    pip install --no-cache-dir --force-reinstall opencv-python-headless && \
-    pip uninstall -y opencv-python || true
+    pip uninstall -y opencv-python opencv-contrib-python opencv-python-headless && \
+    pip install --no-cache-dir --only-binary :all: "opencv-python-headless<5"
 
 COPY . .
 
